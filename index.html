@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a8fc8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quiz codes">
+<title>Quiz codes aéroports</title>
+<meta name="claude:search" content="Quiz interactif pour apprendre les 76 codes aéroports à 3 lettres, avec le pays de chaque aéroport, les 19 codes compagnies à 2 lettres 95 abréviations du transport aérien (4 letter codes, codes repas spéciaux) et l'alphabet phonétique OACI. On choisit la liste, le type de réponse (choix multiple ou écrire la réponse) et le sens des questions, puis on enchaîne des quiz avec correction immédiate, révision des erreurs et un compteur de 3 quiz sans faute d'affilée. Une liste de révision permet de cacher les codes ou les noms. Style signalétique d'aéroport, panneaux jaunes sur bandeau bleu ; flashcards, entraînement examen IATA.">
+<style>
+:root{--cond:"Barlow Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;color-scheme:light dark;--bg:light-dark(#eef7fb,#0a1218);--card:light-dark(#fff,#151e27);--soft:light-dark(#f4f7fa,#1b2631);--ink:light-dark(#0f1e2b,#e8eef3);--mut:light-dark(#566673,#98a8b5);--line:light-dark(#dae2e9,#283441);--sky:light-dark(#0a8fc8,#0b6f9e);--sky2:light-dark(#0a6fa3,#084f73);--sign:#c6edf8;--signink:#05506f;--teal:#16b3c6;--ok:light-dark(#11783d,#45c97f);--okbg:light-dark(#e2f6ea,#10301e);--bad:light-dark(#c81e33,#ff6b7d);--badbg:light-dark(#fde7ea,#3a151b);--sh:0 1px 2px rgba(15,30,43,.06),0 8px 24px rgba(15,30,43,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(135deg,var(--sky),var(--sky2) 70%,var(--teal));color:#fff;padding:16px 0 56px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .sign{font-size:22px;padding:6px 10px;border-radius:8px;box-shadow:none;background:#fff;color:var(--sky)}
+h1{font:700 clamp(26px,5vw,36px)/1.05 var(--cond);margin:0}
+.brand small{display:block;opacity:.8;font-weight:500;font-size:14px}
+.streak{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;background:rgba(255,255,255,.1);padding:6px 10px 6px 14px;border-radius:999px}
+.dots{display:flex;gap:5px;align-items:center}
+.dots i{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.dots i.on{background:#fff;border-color:#fff;color:var(--sky2)}
+main{margin-top:-40px;padding-bottom:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3.5vw,30px);box-shadow:var(--sh)}
+.card+.card{margin-top:18px}
+h2{font:700 clamp(26px,4.5vw,34px)/1.08 var(--cond);margin:0 0 6px}
+h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--mut)}
+.lead{margin:0;color:var(--mut)}
+.sign{display:inline-block;background:var(--sign);color:var(--signink);font:700 1em/1 var(--cond);letter-spacing:.06em;border-radius:10px;box-shadow:inset 0 -3px 0 rgba(5,80,111,.15)}
+/* home */
+.decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:14px}
+.deck .sign{grid-row:span 2;font-size:26px;padding:10px 10px;min-width:72px;text-align:center}
+.deck b{font-size:18px;line-height:1.2}
+.deck span{color:var(--mut);font-size:14px}
+.deck .prog{grid-column:1/-1;margin-top:8px}
+.deck[aria-pressed=true]{border-color:var(--sky);background:light-dark(#e3f4fb,#0f2c3c)}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .3s}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:48px;border:2px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 14px;font-weight:600;text-align:center}
+.seg button small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.seg button[aria-pressed=true]{border-color:var(--sky);background:var(--sky);color:#fff}
+.seg button[aria-pressed=true] small{color:rgba(255,255,255,.8)}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--sky);color:#fff;border:0;border-radius:12px;padding:12px 22px;font-weight:700;min-height:48px;font-size:17px}
+.btn:hover{filter:brightness(1.1)}
+.btn.big{flex:1 1 220px;min-height:56px;font-size:19px}
+.btn.alt{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+.btn.warn{background:var(--teal);color:#fff}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.how li{background:var(--soft);border-radius:14px;padding:14px;font-size:15px;color:var(--mut);counter-increment:s}
+.how li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;margin-bottom:8px}
+.how b{color:var(--ink);display:block}
+/* list */
+.lh{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end;margin-bottom:14px}
+.lh input{min-height:46px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--soft);padding:0 14px;width:min(280px,100%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px}
+.it{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;width:100%}
+.it .nm{flex:1;font-weight:600;line-height:1.2}
+.mini{background:var(--sign);color:var(--signink);font:700 20px/1 var(--cond);letter-spacing:.05em;padding:6px 8px;border-radius:6px;flex:none;min-width:48px;text-align:center}
+.pays{display:block;font-style:normal;font-weight:500;font-size:13px;color:var(--mut);line-height:1.25}
+.hc .it:not(.open) .mini{color:transparent;background:repeating-linear-gradient(45deg,var(--sign),var(--sign) 6px,#9fdcee 6px,#9fdcee 12px)}
+.hn .it:not(.open) .nm{color:transparent;background:var(--line);border-radius:6px}
+.hn .it:not(.open) .nm .pays{color:transparent}
+.lv{display:flex;gap:3px;flex:none}
+.lv i{width:6px;height:14px;border-radius:2px;background:var(--line)}
+.lv i.f{background:var(--ok)}
+.lv.w i:first-child{background:var(--bad)}
+.foot{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mut);font-size:14px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;padding:8px 0;min-height:44px}
+/* play */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top .count{flex:1;font-weight:700;color:var(--mut);text-align:center;font-size:15px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:6px}
+.bar b{display:block;height:100%;background:var(--sky);border-radius:8px;transition:width .3s}
+.meta{font-size:14px;color:var(--mut);font-weight:600;text-align:center;min-height:21px;margin-bottom:18px}
+.meta .e{color:var(--bad)}
+.q{text-align:center;margin-bottom:24px}
+.q small{display:block;color:var(--mut);font-weight:600;margin-bottom:10px}
+.city{font:700 clamp(34px,7.5vw,56px)/1.05 var(--cond)}
+.city.long{font-size:clamp(26px,5vw,38px);line-height:1.15}
+.ctry{font-weight:600;font-size:18px;color:var(--mut);margin-top:6px}
+.q .sign{font-size:clamp(52px,12vw,84px);padding:12px 28px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;text-align:left;background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:14px 16px;min-height:68px;font-weight:600;font-size:18px;transition:border-color .15s,transform .1s}
+.opt.code{justify-content:center;font:700 32px/1 var(--cond);letter-spacing:.08em}
+.opt .k{position:absolute;top:8px;left:10px;font:600 12px/1 system-ui,sans-serif;color:var(--mut);letter-spacing:0}
+.opt:not(.code) .k{position:static;flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt:active:not(:disabled){transform:scale(.98)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.dim{opacity:.45}
+.type{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.type input{width:200px;text-align:center;text-transform:uppercase;font:700 36px/1 var(--cond);letter-spacing:.14em;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--soft)}
+.type.nm input{width:min(440px,100%);text-transform:none;letter-spacing:0;font-size:28px}
+.type input:focus{border-color:var(--sky);outline:none}
+.type.okk input{border-color:var(--ok);background:var(--okbg)}
+.type.bad input{border-color:var(--bad);background:var(--badbg)}
+.tip{text-align:center;color:var(--mut);font-size:14px;margin:10px 0 0}
+.fb{margin-top:18px;border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.fb.good{background:var(--okbg);color:var(--ok)}
+.fb.wrong{background:var(--badbg)}
+.fb p{margin:0;font-weight:600;flex:1 1 260px}
+.fb.wrong p b.t{color:var(--bad)}
+.fb .note{display:block;font-weight:500;color:var(--mut);font-size:14px}
+.keys{display:none;text-align:center;color:var(--mut);font-size:13px;margin-top:16px}
+@media(hover:hover) and (pointer:fine){.keys{display:block}}
+/* result */
+.res{text-align:center}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--line) 0)}
+.ring div{width:120px;height:120px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 38px/1 var(--cond)}
+.res .lead{max-width:520px;margin:0 auto 18px}
+.errs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:0 0 22px;padding:0;list-style:none;text-align:left}
+.errs li{display:flex;gap:10px;align-items:center;background:var(--badbg);border-radius:12px;padding:8px 12px;font-weight:600;line-height:1.2}
+.res .go{justify-content:center}
+.win{background:var(--okbg);color:var(--ok);border-radius:14px;padding:14px 16px;margin:0 auto 18px;font-weight:700;max-width:520px}
+.disc{text-align:center;color:var(--mut);font-size:13px;margin:26px 0 0}
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,var(--sky),var(--sky2) 70%,var(--teal))}#gate form{background:var(--card);border-radius:20px;padding:26px;max-width:380px;width:100%;box-shadow:var(--sh);text-align:center}#gate input{width:100%;min-height:50px;font-size:18px;border-radius:12px;border:2px solid var(--line);background:var(--soft);padding:0 14px;margin:14px 0 10px;text-align:center}#gate .err{color:var(--bad);min-height:22px;margin:0 0 6px;font-weight:600}body.locked>header,body.locked>main{visibility:hidden}
+.pop{animation:pop .3s}
+.shake{animation:shake .35s}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:560px){
+.how{grid-template-columns:minmax(0,1fr)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px}.opts.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{min-height:56px;font-size:17px;padding:12px 14px}.opt.code{font-size:28px;min-height:64px}
+header{padding:12px 0 46px}header .wrap{flex-wrap:nowrap}h1{font-size:24px}.brand{gap:10px}.brand .sign{font-size:18px;padding:5px 8px}.brand small{font-size:13px}
+.streak{padding:4px;flex:none}.streak span{display:none}.dots i{width:24px;height:24px;font-size:12px}
+body.playing header{padding:10px 0 40px}body.playing .brand small{display:none}
+main{margin-top:-34px}.card{border-radius:18px;padding:16px}
+.decks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.deck{grid-template-columns:minmax(0,1fr);padding:12px;gap:6px}.deck .sign{grid-row:auto;justify-self:start;font-size:22px;min-width:0;padding:8px 10px}.deck b{font-size:16px}.deck span{font-size:13px}
+.seg button{min-height:46px;padding:6px 10px}
+h3{margin:18px 0 8px}
+.q{margin-bottom:18px}.q .sign{font-size:56px;padding:10px 22px}.city{font-size:36px}.city.long{font-size:26px}.ctry{font-size:16px}
+.type input{font-size:30px;width:170px}.type.nm input{font-size:20px}
+.fb{position:sticky;bottom:10px;box-shadow:0 6px 24px rgba(0,0,0,.18);z-index:2}
+.top{gap:8px}.btn.sm{padding:6px 10px}
+.grid{grid-template-columns:minmax(0,1fr)}
+.ring{width:120px;height:120px}.ring div{width:96px;height:96px;font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div id="gate" hidden><form id="gf"><span class="sign" style="font-size:30px;padding:10px 14px" aria-hidden="true">✈</span><h2 style="margin-top:14px">Quiz codes aéroports</h2><p class="lead">Entre le mot de passe pour accéder au quiz.</p><input id="gp" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe"><p class="err" id="ge" aria-live="polite"></p><button class="btn big" style="width:100%">Entrer</button></form></div>
+<script>{const H="ce822a7f",K="quiz-codes-ok",f=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
+if(!ok){document.body.classList.add("locked");const g=document.getElementById("gate");g.hidden=false;setTimeout(()=>document.getElementById("gp").focus(),50);
+document.getElementById("gf").addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();const v=document.getElementById("gp").value.trim().toLowerCase();if(f("qc:"+v)===H){try{localStorage.setItem(K,H)}catch(e){}g.remove();document.body.classList.remove("locked")}else{document.getElementById("ge").textContent="Mot de passe incorrect.";document.getElementById("gp").select()}},true)}}</script>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="sign" aria-hidden="true">✈</span><div><h1>Quiz codes aéroports</h1><small id="sub">Aéroports et compagnies aériennes</small></div></div>
+    <div class="streak" aria-live="polite" title="Quiz sans faute d'affilée"><span>Sans faute d'affilée</span><div class="dots" id="dots"></div></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="home">
+    <section class="card">
+      <h2>Apprends les codes en jouant</h2>
+      <p class="lead">Choisis une liste et lance un quiz. Le but est de réussir 3 quiz sans aucune faute à la suite.</p>
+      <h3>Quelle liste ?</h3>
+      <div class="decks" id="decks"></div>
+      <h3 id="h-mode">Comment répondre ?</h3>
+      <div class="seg" id="seg-mode"></div>
+      <h3 id="h-dir">Sens des questions</h3>
+      <div class="seg" id="seg-dir"></div>
+      <h3>Nombre de questions</h3>
+      <div class="seg" id="seg-len"></div>
+      <div class="go" id="go"></div>
+    </section>
+    <section class="card">
+      <h2>Comment ça marche</h2>
+      <ol class="how">
+        <li><b>Réponds</b>La correction s'affiche tout de suite, avec la bonne réponse.</li>
+        <li><b>Une faute ?</b>La série repart à 0. Retravaille tes erreurs, elles reviennent au quiz suivant.</li>
+        <li><b>3 quiz parfaits</b>Trois quiz sans faute d'affilée et la liste est maîtrisée.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <div class="lh"><div><h2 id="lt">La liste</h2><p class="lead" id="mast"></p></div><input id="q" type="search" placeholder="Ville, pays ou code" aria-label="Chercher dans la liste"></div>
+      <div class="seg" id="seg-hide"></div>
+      <div class="grid" id="grid"></div>
+      <div class="foot"><button class="link" id="reset">Remettre ma progression à zéro pour cette liste</button><span id="rs"></span></div>
+    </section>
+  </div>
+  <div id="play" hidden>
+    <section class="card" id="quiz"></section>
+  </div>
+  <p class="disc">Outil de révision personnel et non officiel. Il n'est pas lié à une compagnie aérienne.</p>
+</main>
+<script>
+{
+const AIR=[["Agadir","AGA"],["Alicante","ALC"],["Amsterdam","AMS"],["Arrecife (Lanzarote)","ACE"],["Barcelona","BCN"],["Bastia","BIA"],["Biarritz","BIQ"],["Bordeaux","BOD"],["Calvi","CLY"],["Catania","CTA"],["Corfu","CFU"],["Dublin","DUB"],["Edimbourg","EDI"],["Fuerteventura","FUE"],["Geneva","GVA"],["Hamburg","HAM"],["Helsinki","HEL"],["Hurghada","HRG"],["Istanbul","IST"],["Lamezia Terme","SUF"],["London City","LCY"],["London Heathrow","LHR"],["London Stansted","STN"],["Marrakesch","RAK"],["Malaga","AGP"],["Manchester","MAN"],["Minorqua","MAH"],["Munich","MUC"],["Nice","NCE"],["Palermo","PMO"],["Paris CDG","CDG"],["Prague","PRG"],["Rimini","RMI"],["Sal","SID"],["Stockholm","ARN"],["Tunis","TUN"],["Venice","VCE"],["Warsaw","WAW"],
+["Ajaccio","AJA"],["Almeria","LEI"],["Antalya","AYT"],["Athens","ATH"],["Bari","BRI"],["Berlin","BER"],["Boa Vista","BVC"],["Brindisi","BDS"],["Cagliari","CAG"],["Copenhagen","CPH"],["Djerba","DJE"],["Dubrovnik","DBV"],["Enfidha","NBE"],["Faro","FAO"],["Francfort","FRA"],["Funchal","FNC"],["Heraklion","HER"],["Ibiza","IBZ"],["Jerez de la Frontera","XRY"],["Las Palmas","LPA"],["Lisbon","LIS"],["Madrid","MAD"],["Malta","MLA"],["Milan Bergamo","BGY"],["Milan Malpensa","MXP"],["Milan Linate","LIN"],["Marseille","MRS"],["Naples","NAP"],["Olbia","OLB"],["Palma de Mallorca","PMI"],["Porto","OPO"],["Rhodos","RHO"],["Rome Fiumicino","FCO"],["Teneriffe","TFS"],["Varna","VAR"],["Vienna","VIE"],["Zurich","ZRH"],["Zadar","ZAD"]];
+const CIE=[["Aegean","A3"],["Finnair","AY"],["British Airways","BA"],["China Southern","CZ"],["Air Dolomiti","EN"],["Ryanair","FR"],["GP-Aviation","IV"],["KLM","KL"],["Luxair","LG"],["Lufthansa","LH"],["LOT","LO"],["Swiss","LX"],["SAS","SK"],["TAP Air Portugal","TP"],["Turkish Airlines","TK"],["EasyJet","EC"],["Volotea","V7"],["Etihad","EY"],["United","UA"]];
+const ABR=[["A/C","aircraft"],["A/P","airport"],["ARR","arrival"],["ATA","actual time of arrival"],["ATD","actual time of departure"],["ATC","air Traffic Control"],["ADV","advice"],["ASAP","as soon as possible"],["AVBL","available"],["AVIH","alive animal in hold"],
+["BDT","boarding time"],["BIKE","bicycle"],["BLND","blind passenger"],["BKD","booked"],
+["CNX","cancelled"],["CONNEX","connection"],["CHD","child"],["CKI","check in"],["CBBG","cabin baggage"],
+["DTE","date"],["DALPO","do all possible"],["DOCS","documents"],["DEL","delayed"],["DHC","dead head crew"],["DEAF","deaf passenger"],["DEPU","deportee unaccompanied"],["DEPA","deportee accompanied"],["DAA","delivery at aircraft"],["DBC","denied boarding compensation"],["DGR","dangerous goods regulations"],
+["ETA","estimated time of arrival"],["ETKT","electronic ticket"],["EXB","excess baggage"],["ETD","estimated time of departure"],["EXST","extra seat"],
+["FLT","flight"],["FQTV","frequent traveler"],["FYI","for your info"],
+["GOM","ground operations manual"],["GHM","ground handing manual"],
+["HRS","hours"],["HTL","hotel"],
+["INF","infant"],["INAD","inadmissible passenger"],
+["ID","airline discounted passenger"],["IT","inclusive tours"],["ITCI","interline through check in"],
+["LT","local time"],["LIAC","late incoming aircraft"],
+["MCT","minimum connecting time"],["MAAS","meet and assist"],["MSG","message"],
+["NO OP","not operating"],
+["O/B","on board"],["OPS","operations"],["OTHS","other services"],
+["PAD","passenger available to disembark"],["PAX","passenger"],["PIL","passenger information list"],["PIC","pilot in command"],["PETC","pet in cabin"],["PNL","passenger name list"],["PRM","passenger with reduced mobility"],["PSM","passenger service manifest"],["PTM","passenger transfer manifest"],
+["STA","scheduled time of arrival"],["STD","scheduled time of departure"],["SB","standby – waitlisted passenger on fully booked flight"],["SPML","special meal"],
+["BBML","Baby meal"],["CHML","Child meal"],["DBML","Diabetic meal"],["FPML","Fruit plate"],["GFML","Gluten free meal"],["HNML","Hindu meal"],["KSML","Kosher meal"],["LCML","Low calory meal"],["LFML","Low fat meal"],["MOML","Moslem meal"],["NLML","Non-lactose meal"],["SFML","Seafood meal"],["VLML","Vegetarian lacto meal"],["VGML","Vegetarian meal"],
+["TKT","ticket"],["TKNE","ticket number electronic"],["TWOV","transit without visa"],["TMO","ten miles off"],["TIFV","tim for visa"],
+["UMNR","unaccompanied minor"],["VIP","very important person"],["VDB","voluntary denied boarding"],
+["WCHR","wheelchair (ramp)"],["WCHS","wheelchair (stairs)"],["WCHC","wheelchair (complete)"],["WEAP","weapon"]];
+const ALIAS_ABR={SB:"standby|standby waitlisted passenger on fully booked flight|standby waitlisted passenger",TIFV:"tim for visa|time for visa",GHM:"ground handing manual|ground handling manual",LCML:"low calory meal|low calorie meal",FQTV:"frequent traveler|frequent traveller|frequent flyer",MOML:"moslem meal|muslim meal",AVIH:"alive animal in hold|live animal in hold",CKI:"check in|checkin",ITCI:"interline through check in|interline through checkin",WCHR:"wheelchair ramp",WCHS:"wheelchair stairs",WCHC:"wheelchair complete",NLML:"non lactose meal|lactose free meal",GFML:"gluten free meal|gluten free",DHC:"dead head crew|deadhead crew"};
+const ALP=["Alfa","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel","India","Juliett","Kilo","Lima","Mike","November","Oscar","Papa","Quebec","Romeo","Sierra","Tango","Uniform","Victor","Whiskey","X-ray","Yankee","Zulu"];
+const ALIAS_ALP={A:"alfa|alpha",J:"juliett|juliet",W:"whiskey|whisky",X:"x ray|xray"};
+const NOTES={ARN:"Stockholm-Arlanda",MAH:"Mahón, la ville de l'aéroport de Minorque",TFS:"Tenerife Sur",FCO:"Fiumicino",BGY:"BerGamo",MXP:"Malpensa",LIN:"LINate",LCY:"London CitY",LHR:"London HeathRow",STN:"STaNsted",AGP:"Malaga, à ne pas confondre avec AGA = Agadir",AGA:"Agadir, à ne pas confondre avec AGP = Malaga",BIA:"BastIA, à ne pas confondre avec BIQ = Biarritz",BIQ:"BIarritz, à ne pas confondre avec BIA = Bastia",HER:"HERaklion, à ne pas confondre avec HEL = Helsinki",HEL:"HELsinki, à ne pas confondre avec HER = Heraklion",MAD:"MADrid ; MAH = Minorque, MAN = Manchester"};
+const PAYS={AGA:"Maroc",ALC:"Espagne",AMS:"Pays-Bas",ACE:"Espagne, Canaries",BCN:"Espagne",BIA:"France, Corse",BIQ:"France",BOD:"France",CLY:"France, Corse",CTA:"Italie, Sicile",CFU:"Grèce",DUB:"Irlande",EDI:"Royaume-Uni, Écosse",FUE:"Espagne, Canaries",GVA:"Suisse",HAM:"Allemagne",HEL:"Finlande",HRG:"Égypte",IST:"Turquie",SUF:"Italie, Calabre",LCY:"Royaume-Uni",LHR:"Royaume-Uni",STN:"Royaume-Uni",RAK:"Maroc",AGP:"Espagne",MAN:"Royaume-Uni",MAH:"Espagne, Baléares",MUC:"Allemagne",NCE:"France",PMO:"Italie, Sicile",CDG:"France",PRG:"Tchéquie",RMI:"Italie",SID:"Cap-Vert",ARN:"Suède",TUN:"Tunisie",VCE:"Italie",WAW:"Pologne",AJA:"France, Corse",LEI:"Espagne",AYT:"Turquie",ATH:"Grèce",BRI:"Italie",BER:"Allemagne",BVC:"Cap-Vert",BDS:"Italie",CAG:"Italie, Sardaigne",CPH:"Danemark",DJE:"Tunisie",DBV:"Croatie",NBE:"Tunisie",FAO:"Portugal",FRA:"Allemagne",FNC:"Portugal, Madère",HER:"Grèce, Crète",IBZ:"Espagne, Baléares",XRY:"Espagne",LPA:"Espagne, Canaries",LIS:"Portugal",MAD:"Espagne",MLA:"Malte",BGY:"Italie",MXP:"Italie",LIN:"Italie",MRS:"France",NAP:"Italie",OLB:"Italie, Sardaigne",PMI:"Espagne, Baléares",OPO:"Portugal",RHO:"Grèce",FCO:"Italie",TFS:"Espagne, Canaries",VAR:"Bulgarie",VIE:"Autriche",ZRH:"Suisse",ZAD:"Croatie"};
+const pays=it=>S.deck==="apt"&&PAYS[it.c]?PAYS[it.c]:"";
+const lab=it=>esc(it.n)+(pays(it)?` <em class="pays">${esc(pays(it))}</em>`:"");
+const txt=it=>esc(it.n)+(pays(it)?` (${esc(pays(it))})`:"");
+const ALIAS={AGA:"agadir",ALC:"alicante",AMS:"amsterdam",ACE:"arrecife|lanzarote|arrecife lanzarote",BCN:"barcelona|barcelone",BIA:"bastia",BIQ:"biarritz",BOD:"bordeaux",CLY:"calvi",CTA:"catania|catane",CFU:"corfu|corfou",DUB:"dublin",EDI:"edimbourg|edinburgh",FUE:"fuerteventura",GVA:"geneva|geneve",HAM:"hamburg|hambourg",HEL:"helsinki",HRG:"hurghada",IST:"istanbul",SUF:"lamezia terme|lamezia",LCY:"london city|londres city|city",LHR:"london heathrow|londres heathrow|heathrow",STN:"london stansted|londres stansted|stansted",RAK:"marrakesch|marrakech|marrakesh",AGP:"malaga",MAN:"manchester",MAH:"minorqua|minorque|menorca|mahon",MUC:"munich|munchen",NCE:"nice",PMO:"palermo|palerme",CDG:"paris cdg|paris|cdg|charles de gaulle|paris charles de gaulle",PRG:"prague|praha",RMI:"rimini",SID:"sal|ile de sal",ARN:"stockholm|stockholm arlanda|arlanda",TUN:"tunis",VCE:"venice|venise|venezia",WAW:"warsaw|varsovie",AJA:"ajaccio",LEI:"almeria",AYT:"antalya",ATH:"athens|athenes",BRI:"bari",BER:"berlin",BVC:"boa vista",BDS:"brindisi",CAG:"cagliari",CPH:"copenhagen|copenhague",DJE:"djerba",DBV:"dubrovnik",NBE:"enfidha",FAO:"faro",FRA:"francfort|frankfurt",FNC:"funchal|madere",HER:"heraklion|iraklion",IBZ:"ibiza",XRY:"jerez de la frontera|jerez",LPA:"las palmas|gran canaria",LIS:"lisbon|lisbonne",MAD:"madrid",MLA:"malta|malte",BGY:"milan bergamo|bergamo|bergame",MXP:"milan malpensa|malpensa",LIN:"milan linate|linate",MRS:"marseille",NAP:"naples|napoli",OLB:"olbia",PMI:"palma de mallorca|palma|mallorca|majorque|palma de majorque",OPO:"porto",RHO:"rhodos|rhodes",FCO:"rome fiumicino|rome|roma|fiumicino",TFS:"teneriffe|tenerife|tenerife sud|tenerife sur",VAR:"varna",VIE:"vienna|vienne|wien",ZRH:"zurich",ZAD:"zadar",
+A3:"aegean",AY:"finnair",BA:"british airways|british",CZ:"china southern",EN:"air dolomiti|dolomiti",FR:"ryanair",IV:"gp aviation|gp",KL:"klm",LG:"luxair",LH:"lufthansa",LO:"lot",LX:"swiss",SK:"sas",TP:"tap air portugal|tap|tap portugal",TK:"turkish airlines|turkish",EC:"easyjet|easy jet",V7:"volotea",EY:"etihad",UA:"united|united airlines"};
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^(l )?aeroport (de |d )?/,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(l )?aeroport (de |d )?/,"");
+function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function matchName(raw){
+  const v=norm(raw);if(!v)return null;
+  let best=null,bd=99,tie=false;
+  for(const it of D().items)for(const al of (((S.deck==="abr"?ALIAS_ABR:S.deck==="alp"?ALIAS_ALP:ALIAS)[it.c])||norm(it.n)).split("|")){
+    const d=lev(v,al),tol=Math.max(al.length>=8?2:al.length>=5?1:0,S.deck==="abr"?Math.floor(al.length*.12):0);
+    if(d>tol)continue;
+    if(d<bd){bd=d;best=it.c;tie=false}else if(d===bd&&best!==it.c)tie=true;
+  }
+  return tie?null:best;
+}
+const typed=q=>q.t!==undefined?q.t:(S.mode==="type"&&q.dir==="n2c");
+const DECKS={
+  apt:{title:"Codes aéroports",what:"code",place:"ville",items:AIR.map(([n,c])=>({n,c}))},
+  cie:{title:"Codes compagnies",what:"code",place:"compagnie",items:CIE.map(([n,c])=>({n,c}))},
+  abr:{title:"4 letter codes",what:"code",place:"signification",items:ABR.map(([c,n])=>({n,c}))},
+  alp:{title:"Alphabet phonétique",what:"lettre",place:"mot",items:ALP.map(n=>({n,c:n[0]}))}
+};
+const META={
+  apt:{name:"Aéroports",sample:"CDG",sub:"76 aéroports, codes à 3 lettres",unit:"codes à 3 lettres",P:"Ville",qc:"Quel aéroport a ce code ?",ph:"Nom de l'aéroport",hide:"villes",list:"Réviser les 76 aéroports",max:3,cph:"ABC",lens:[10,20,40],def:20,search:"Ville, pays ou code"},
+  cie:{name:"Compagnies",sample:"LG",sub:"19 compagnies, codes à 2 lettres",unit:"codes à 2 lettres",P:"Compagnie",qc:"Quelle compagnie a ce code ?",ph:"Nom de la compagnie",hide:"noms",list:"Réviser les 19 compagnies",max:2,cph:"AB",lens:[5,10,15],def:10,search:"Compagnie ou code"},
+  abr:{name:"4 letter codes",sample:"PAX",sub:"95 abréviations et codes repas",unit:"abréviations",P:"Signification",qc:"Que signifie ce code ?",ph:"Signification (en anglais)",hide:"significations",list:"Réviser les 95 abréviations",max:6,cph:"CODE",lens:[10,20,40],def:20,search:"Code ou signification"},
+  alp:{name:"Alphabet phonétique",sample:"A",sub:"26 lettres de l'alphabet OACI",unit:"lettres",P:"Mot",qc:"Quel mot correspond à cette lettre ?",qn:"Quelle lettre correspond à",ph:"Mot de l'alphabet",hide:"mots",list:"Réviser les 26 lettres",max:1,cph:"A",lens:[10,15,20],def:10,search:"Lettre ou mot"}
+};
+const curLen=()=>{S.lens||(S.lens={});const v=S.lens[S.deck];return v===0||META[S.deck].lens.includes(v)?v:META[S.deck].def};
+const strip=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,"");
+const KEY="quiz-codes-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const rnd=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({deck:"apt",len:20,dir:"mix",mode:"qcm",stats:{apt:{},cie:{},abr:{},alp:{}},streak:{apt:0,cie:0,abr:0,alp:0},missed:{apt:[],cie:[],abr:[],alp:[]},run:{apt:null,cie:null,abr:null,alp:null},view:"home",hide:"none"});
+let S;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)return Object.assign(fresh(),x)}catch(e){}return null}
+
+const D=()=>DECKS[S.deck];
+const byCode=c=>D().items.find(i=>i.c===c);
+const st=c=>S.stats[S.deck][c]||(S.stats[S.deck][c]={b:0,s:0,w:0});
+
+function sim(a,b){
+  let s=0;const x=a.c,y=b.c;
+  for(let i=0;i<x.length;i++)if(x[i]===y[i])s+=2;
+  for(const ch of new Set(x))if(y.includes(ch))s+=1;
+  const fa=a.n.split(" ")[0],fb=b.n.split(" ")[0];
+  if(fa===fb)s+=4;else if(a.n[0]===b.n[0])s+=1;
+  return s+Math.random()*2.2;
+}
+function distract(item){
+  return D().items.filter(i=>i!==item).map(i=>[sim(item,i),i]).sort((p,q)=>q[0]-p[0]).slice(0,3).map(p=>p[1].c);
+}
+function weight(c){
+  const t=st(c);
+  if(t.s===0)return 3;
+  return [6,3.5,2,1,.6][Math.min(t.b,4)];
+}
+function build(only){
+  const items=D().items,L=curLen(),n=only?only.length:L&&L<items.length?L:items.length;
+  const chosen=only?only.slice():[];const left=new Set(items.map(i=>i.c));
+  for(const c of rnd(S.missed[S.deck]||[]))if(left.has(c)&&chosen.length<n){chosen.push(c);left.delete(c)}
+  while(chosen.length<n){
+    const pool=[...left];let tot=pool.reduce((a,c)=>a+weight(c),0),r=Math.random()*tot,pick=pool[pool.length-1];
+    for(const c of pool){r-=weight(c);if(r<=0){pick=c;break}}
+    chosen.push(pick);left.delete(pick);
+  }
+  const qs=rnd(chosen).map(c=>{
+    const dir=S.deck==="alp"?"c2n":S.dir==="mix"?(Math.random()<.5?"n2c":"c2n"):S.dir;
+    return {c,dir,t:S.deck==="alp"||S.mode==="type",opts:rnd([c,...distract(byCode(c))])};
+  });
+  return {qs,i:0,ans:[],done:false,drill:!!only};
+}
+const run=()=>S.run[S.deck];
+
+
+let fx=null;
+const shown=new Set();
+
+function dots(){
+  const k=S.streak[S.deck];let h="";
+  for(let i=1;i<=3;i++)h+=`<i class="${k>=i?"on":""}">${k>=i?"✓":i}</i>`;
+  $("dots").innerHTML=h+(k>3?`<b>+${k-3}</b>`:"");
+}
+const seg=(id,opts,val,act)=>{$(id).innerHTML=opts.map(([v,l,s])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}${s?`<small>${s}</small>`:""}</button>`).join("")};
+const ongoing=()=>{const R=run();return R&&!R.done&&R.ans.length>0?R:null};
+const mastered=k=>DECKS[k].items.filter(i=>(S.stats[k][i.c]||{}).b>=2).length;
+
+function render(){
+  dots();
+  $("sub").textContent=META[S.deck].sub;
+  const play=S.view==="quiz"&&run();
+  $("home").hidden=!!play;$("play").hidden=!play;document.body.classList.toggle("playing",!!play);
+  if(play)renderPlay();else renderHome();
+  save();
+}
+
+function renderHome(){
+  $("decks").innerHTML=Object.entries(DECKS).map(([k,d])=>{
+    const m=mastered(k),n=d.items.length;
+    return `<button class="deck" data-act="deck" data-v="${k}" aria-pressed="${S.deck===k}"><span class="sign">${META[k].sample}</span><b>${META[k].name}</b><span>${n} ${META[k].unit} · ${m} maîtrisés</span><div class="prog"><b style="width:${m/n*100}%"></b></div></button>`;
+  }).join("");
+  const P=META[S.deck].P;
+  seg("seg-mode",[["qcm","Choix multiple","4 propositions"],["type","Écrire la réponse","le plus efficace"]],S.mode,"mode");
+  const W=S.deck==="alp"?"Lettre":"Code";
+  $("h-dir").hidden=$("seg-dir").hidden=$("h-mode").hidden=$("seg-mode").hidden=S.deck==="alp";
+  seg("seg-dir",[["mix","Les deux mélangés"],["n2c",`${P} → ${W.toLowerCase()}`],["c2n",`${W} → ${P.toLowerCase()}`]],S.dir,"dir");
+  seg("seg-len",[...META[S.deck].lens.map(x=>[String(x),String(x)]),["0",`Toute la liste (${D().items.length})`]],curLen(),"len");
+  const R=ongoing(),miss=(S.missed[S.deck]||[]).length;
+  let g="";
+  if(R)g+=`<button class="btn big" data-act="resume">Reprendre le quiz (question ${R.i+1} sur ${R.qs.length})</button>`;
+  g+=`<button class="btn big${R?" alt":""}" data-act="start">${R?"Nouveau quiz":"Commencer le quiz"}</button>`;
+  if(miss&&!R)g+=`<button class="btn big warn" data-act="drillmissed">Retravailler mes ${miss} erreur${miss>1?"s":""}</button>`;
+  $("go").innerHTML=g;
+  renderList();
+}
+
+function renderList(){
+  const f=norm($("q").value),items=D().items;
+  $("lt").textContent=META[S.deck].list;$("q").placeholder=META[S.deck].search;
+  $("mast").textContent=`${mastered(S.deck)} sur ${items.length} maîtrisés. Cache les codes ou les noms pour t'entraîner, puis touche une carte pour la retourner.`;
+  seg("seg-hide",[["none","Tout voir"],["code","Cacher les codes"],["name",`Cacher les ${META[S.deck].hide}`]],S.hide,"hide");
+  $("grid").className="grid"+(S.hide==="code"?" hc":S.hide==="name"?" hn":"");
+  $("grid").innerHTML=items.filter(i=>!f||norm(i.n).includes(f)||norm(pays(i)).includes(f)||i.c.toLowerCase().includes(f)).map(i=>{
+    const t=st(i.c);let lv="";for(let x=1;x<=4;x++)lv+=`<i class="${t.b>=x?"f":""}"></i>`;
+    return `<button class="it${shown.has(i.c)?" open":""}" data-act="flip" data-v="${esc(i.c)}"><span class="mini">${esc(i.c)}</span><span class="nm">${lab(i)}</span><span class="lv${t.s&&!t.b?" w":""}" title="Niveau ${t.b} sur 4">${lv}</span></button>`;
+  }).join("")||`<p class="lead">Aucun résultat.</p>`;
+}
+
+function renderPlay(){
+  const R=run();
+  if(R.done)return renderResult(R);
+  const q=R.qs[R.i],it=byCode(q.c),a=R.ans[R.i],tot=R.qs.length;
+  const errs=R.ans.filter(x=>x&&!x.ok).length;
+  const head=q.dir==="n2c"
+    ?`<small>${META[S.deck].qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${esc(it.n)}</div>${pays(it)?`<div class="ctry">${esc(pays(it))}</div>`:""}`
+    :`<small>${META[S.deck].qc}</small><span class="sign">${esc(it.c)}</span>`;
+  let body,tip="";
+  if(typed(q)){
+    const nm=q.dir==="c2n";
+    body=`<form class="type${nm?" nm":""}${a?(a.ok?" okk":" bad"):""}${a&&fx==="bad"?" shake":""}" id="tf"><input id="ti" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="done" ${nm?`placeholder="${META[S.deck].ph}"`:`placeholder="${META[S.deck].cph}" maxlength="${META[S.deck].max}"`} aria-label="${nm?"Nom":"Code"}" ${a?"disabled":""} value="${a?esc(a.raw??a.pick):""}">${a?"":`<button class="btn">Valider</button>`}</form>`;
+    if(!a)tip=`<p class="tip">${nm?"Majuscules, accents et petites fautes de frappe ne comptent pas.":(S.deck==="alp"?"Tape la lettre puis Entrée.":"Tape le code puis Entrée.")}</p>`;
+  }else{
+    body=`<div class="opts${q.dir==="n2c"?" short":""}">`+q.opts.map((c,k)=>{
+      const o=byCode(c);let cls="opt"+(q.dir==="n2c"?" code":"");
+      if(a){if(c===q.c)cls+=" ok"+(fx?" pop":"");else if(c===a.pick)cls+=" bad"+(fx==="bad"?" shake":"");else cls+=" dim"}
+      return `<button class="${cls}" data-c="${esc(c)}" ${a?"disabled":""}><span class="k">${k+1}</span>${q.dir==="n2c"?esc(o.c):`<span>${lab(o)}</span>`}</button>`;
+    }).join("")+`</div>`;
+  }
+  let fb="";
+  if(a){
+    const note=NOTES[it.c]&&S.deck==="apt"?`<span class="note">Astuce : ${esc(NOTES[it.c])}</span>`:"";
+    const nx=`<button class="btn" id="next">${R.i+1<tot?"Suivant":"Voir le résultat"}</button>`;
+    if(a.ok)fb=`<div class="fb good"><p>${S.deck==="alp"?"Juste !":"Bravo !"} ${txt(it)} = ${esc(it.c)}${note}</p>${nx}</div>`;
+    else{
+      const p=byCode(a.pick);
+      const said=a.raw!==undefined?`Tu as écrit « ${esc(a.raw)} »${p?`, ça correspond à ${esc(p.c)} = ${txt(p)}`:""}.`:p?`Tu as choisi ${esc(p.c)}, c'est ${txt(p)}.`:a.pick?`Tu as écrit ${esc(a.pick)}.`:"";
+      fb=`<div class="fb wrong"><p><b class="t">Raté.</b> ${txt(it)} = <b>${esc(it.c)}</b><span class="note">${said}</span>${note}</p>${nx}</div>`;
+    }
+  }
+  $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu" aria-label="Retour au menu">← Menu</button><span class="count">${R.drill?"Révision des erreurs · ":""}${R.i+1} / ${tot}</span><button class="btn alt sm" data-act="start">Nouveau quiz</button></div>
+  <div class="bar"><b style="width:${(R.i+(a?1:0))/tot*100}%"></b></div>
+  <div class="meta">${errs?`<span class="e">${errs} faute${errs>1?"s":""}</span>${R.drill?"":" · ce quiz ne comptera pas dans la série"}`:R.drill?"":"Aucune faute pour l'instant"}</div>
+  <div class="q">${head}</div>${body}${tip}<div aria-live="polite">${fb}</div>
+  <p class="keys">${typed(q)?"Entrée pour valider puis continuer":"Touches 1 à 4 pour répondre, Entrée pour continuer"} · Échap pour le menu</p>`;
+  fx=null;
+  if(a){$("next").focus({preventScroll:true});if(!a.ok)$("next").scrollIntoView?.({block:"nearest",behavior:"smooth"})}
+  else if($("ti"))$("ti").focus({preventScroll:true});
+}
+
+function answer(pick,raw){
+  const R=run();if(R.done||R.ans[R.i])return;
+  const q=R.qs[R.i],ok=pick===q.c,t=st(q.c);
+  t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
+  R.ans[R.i]=raw!==undefined?{pick,ok,raw}:{pick,ok};
+  fx=ok?"ok":"bad";
+  render();
+  if(ok){const at=R.i;setTimeout(()=>{if(run()===R&&R.i===at&&!R.done&&S.view==="quiz")next()},800)}
+}
+function next(){
+  const R=run();if(!R.ans[R.i])return;
+  if(R.i+1<R.qs.length){R.i++}
+  else{
+    R.done=true;
+    const miss=[...new Set(R.qs.filter((q,k)=>!R.ans[k].ok).map(q=>q.c))];
+    R.miss=miss;
+    if(!R.drill){S.missed[S.deck]=miss;S.streak[S.deck]=miss.length?0:S.streak[S.deck]+1;if(!miss.length&&S.streak[S.deck]===3)confetti()}
+  }
+  render();
+}
+function renderResult(R){
+  const tot=R.qs.length,bad=R.qs.map((q,k)=>[q,R.ans[k]]).filter(x=>!x[1].ok),k=S.streak[S.deck],good=tot-bad.length;
+  const n=(R.miss||[]).length;
+  const ring=`<div class="ring" style="--p:${good/tot*100};--c:${bad.length?"var(--bad)":"var(--ok)"}"><div>${good}/${tot}</div></div>`;
+  const errList=`<ul class="errs">`+bad.map(([q])=>{const it=byCode(q.c);return `<li><span class="mini">${esc(it.c)}</span><span>${lab(it)}</span></li>`}).join("")+`</ul>`;
+  let h;
+  if(R.drill){
+    h=bad.length
+      ?`${ring}<h2>Encore ${n} à revoir</h2><p class="lead">On les reprend jusqu'à ce qu'elles soient toutes justes.</p>${errList}<div class="go"><button class="btn big" data-act="drill">${n>1?`Retravailler ces ${n} codes`:"Retravailler ce code"}</button><button class="btn big alt" data-act="start">Recommencer le quiz entier</button></div>`
+      :`${ring}<h2>Toutes tes erreurs sont corrigées</h2><p class="lead">Relance maintenant le quiz entier. Ces codes y reviendront en priorité.</p><div class="go"><button class="btn big" data-act="start">Recommencer le quiz entier</button></div>`;
+  }else if(!bad.length){
+    h=`${ring}<h2>Sans faute !</h2>`+(k>=3?`<div class="win">Objectif atteint : ${k} quiz parfaits d'affilée. Continue pour consolider, ou passe à l'autre liste.</div>`:`<p class="lead">Série : ${k} sur 3. Encore ${3-k} quiz parfait${3-k>1?"s":""} de suite.</p>`)+`<div class="go"><button class="btn big" data-act="start">Quiz suivant</button></div>`;
+  }else{
+    h=`${ring}<h2>${bad.length} faute${bad.length>1?"s":""}, la série repart à 0</h2><p class="lead">Retravaille d'abord ces codes, puis recommence le quiz entier. Ils y reviendront tous, dans un autre ordre.</p>${errList}<div class="go"><button class="btn big" data-act="drill">Retravailler mes ${n} erreur${n>1?"s":""}</button><button class="btn big alt" data-act="start">Recommencer le quiz entier</button></div>`;
+  }
+  $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu">← Menu</button></div><div class="res">${h}</div>`;
+  const b=$("quiz").querySelector(".res .btn");if(b)b.focus({preventScroll:true});
+}
+function confetti(){
+  const c=document.createElement("div");c.className="confetti";
+  const col=["#16b3c6","#0a8fc8","#c6edf8","#45c97f","#ffffff"];
+  c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.8}s"></i>`).join("");
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3800);
+}
+function restart(){
+  const R=run();
+  if(R&&!R.done&&!R.drill){
+    const miss=R.qs.filter((q,k)=>R.ans[k]&&!R.ans[k].ok).map(q=>q.c);
+    if(miss.length){S.streak[S.deck]=0;S.missed[S.deck]=[...new Set([...miss,...(S.missed[S.deck]||[])])]}
+  }
+  S.run[S.deck]=build();S.view="quiz";render();scrollTo(0,0);
+}
+function drill(codes){if(codes&&codes.length){S.run[S.deck]=build(codes);S.view="quiz";render();scrollTo(0,0)}}
+
+document.addEventListener("click",e=>{
+  const o=e.target.closest(".opt");if(o&&!o.disabled)return answer(o.dataset.c);
+  if(e.target.id==="next")return next();
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const v=b.dataset.v;
+  switch(b.dataset.act){
+    case "deck":S.deck=v;shown.clear();$("rs").textContent="";render();break;
+    case "mode":S.mode=v;render();break;
+    case "dir":S.dir=v;render();break;
+    case "len":S.lens||(S.lens={});S.lens[S.deck]=+v;render();break;
+    case "hide":S.hide=v;shown.clear();render();break;
+    case "flip":if(S.hide!=="none"){shown.has(v)?shown.delete(v):shown.add(v);b.classList.toggle("open")}break;
+    case "start":restart();break;
+    case "resume":S.view="quiz";render();scrollTo(0,0);break;
+    case "menu":S.view="home";render();break;
+    case "drill":drill(run().miss);break;
+    case "drillmissed":drill(S.missed[S.deck]);break;
+  }
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();const R=run(),q=R&&R.qs[R.i];if(!q||R.ans[R.i]||!$("ti"))return;
+  const raw=$("ti").value.trim();if(!raw)return;
+  if(q.dir==="c2n")answer(matchName(raw)||norm(raw),raw);else{const m=D().items.find(i=>strip(i.c)===strip(raw));answer(m?m.c:raw.toUpperCase())}
+});
+document.addEventListener("keydown",e=>{
+  if(S.view!=="quiz"||$("play").hidden)return;
+  if(e.key==="Escape"){S.view="home";render();return}
+  const R=run();if(!R)return;
+  if(e.target.id==="ti")return;
+  if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){
+    if(R.done){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}else if(R.ans[R.i])next();
+    return;
+  }
+  const n="1234".indexOf(e.key);
+  if(n>=0&&!R.done&&!R.ans[R.i]){const q=R.qs[R.i];if(q.opts[n]&&!typed(q))answer(q.opts[n])}
+});
+$("q").addEventListener("input",renderList);
+let armed=false;
+$("reset").addEventListener("click",()=>{
+  if(!armed){armed=true;$("reset").textContent="Confirmer : tout remettre à zéro";$("rs").textContent="Efface les niveaux, les erreurs et la série de cette liste.";setTimeout(()=>{armed=false;$("reset").textContent="Remettre ma progression à zéro pour cette liste";$("rs").textContent=""},5000);return}
+  armed=false;S.stats[S.deck]={};S.streak[S.deck]=0;S.missed[S.deck]=[];S.run[S.deck]=null;
+  $("reset").textContent="Remettre ma progression à zéro pour cette liste";$("rs").textContent="Progression remise à zéro.";render();
+});
+
+function start(d){
+  S=loadLocal()||(d&&d.stats?Object.assign(fresh(),d):fresh());
+  if(!["none","code","name"].includes(S.hide))S.hide="none";
+  if(!DECKS[S.deck])S.deck="apt";
+  for(const k in DECKS){S.stats[k]||(S.stats[k]={});S.streak[k]??=0;S.missed[k]||(S.missed[k]=[]);if(S.run[k]===undefined)S.run[k]=null}
+  window.claude?.hot?.snapshot?.(()=>S);
+  render();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
