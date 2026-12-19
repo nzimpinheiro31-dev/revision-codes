@@ -159,7 +159,7 @@ h3{margin:18px 0 8px}
 </head>
 <body>
 <div id="gate" hidden><form id="gf"><span class="sign" style="font-size:30px;padding:10px 14px" aria-hidden="true">✈</span><h2 style="margin-top:14px">Quiz codes aéroports</h2><p class="lead">Entre le mot de passe pour accéder au quiz.</p><input id="gp" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe"><p class="err" id="ge" aria-live="polite"></p><button class="btn big" style="width:100%">Entrer</button></form></div>
-<script>{const H="ce822a7f",K="quiz-codes-ok",f=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
+<script>{const H="fd921640",K="quiz-codes-ok",f=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16)};let ok=false;try{ok=localStorage.getItem(K)===H}catch(e){}
 if(!ok){document.body.classList.add("locked");const g=document.getElementById("gate");g.hidden=false;setTimeout(()=>document.getElementById("gp").focus(),50);
 document.getElementById("gf").addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();const v=document.getElementById("gp").value.trim().toLowerCase();if(f("qc:"+v)===H){try{localStorage.setItem(K,H)}catch(e){}g.remove();document.body.classList.remove("locked")}else{document.getElementById("ge").textContent="Mot de passe incorrect.";document.getElementById("gp").select()}},true)}}</script>
 
