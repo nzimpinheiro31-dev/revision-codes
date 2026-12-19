@@ -69,10 +69,11 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--mut)}
 .it{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left;width:100%}
 .it .nm{flex:1;font-weight:600;line-height:1.2}
 .mini{background:var(--sign);color:var(--signink);font:700 20px/1 var(--cond);letter-spacing:.05em;padding:6px 8px;border-radius:6px;flex:none;min-width:48px;text-align:center}
+.flag{display:inline-block;height:.95em;width:auto;vertical-align:-.14em;margin-right:5px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}.flag+.flag{margin-left:-1px}
 .pays{display:block;font-style:normal;font-weight:500;font-size:13px;color:var(--mut);line-height:1.25}
 .hc .it:not(.open) .mini{color:transparent;background:repeating-linear-gradient(45deg,var(--sign),var(--sign) 6px,#9fdcee 6px,#9fdcee 12px)}
 .hn .it:not(.open) .nm{color:transparent;background:var(--line);border-radius:6px}
-.hn .it:not(.open) .nm .pays{color:transparent}
+.hn .it:not(.open) .nm .pays{color:transparent}.hn .it:not(.open) .nm .flag{visibility:hidden}
 .lv{display:flex;gap:3px;flex:none}
 .lv i{width:6px;height:14px;border-radius:2px;background:var(--line)}
 .lv i.f{background:var(--ok)}
@@ -232,11 +233,50 @@ const ABR=[["A/C","aircraft"],["A/P","airport"],["ARR","arrival"],["ATA","actual
 const ALIAS_ABR={SB:"standby|standby waitlisted passenger on fully booked flight|standby waitlisted passenger",TIFV:"tim for visa|time for visa",GHM:"ground handing manual|ground handling manual",LCML:"low calory meal|low calorie meal",FQTV:"frequent traveler|frequent traveller|frequent flyer",MOML:"moslem meal|muslim meal",AVIH:"alive animal in hold|live animal in hold",CKI:"check in|checkin",ITCI:"interline through check in|interline through checkin",WCHR:"wheelchair ramp",WCHS:"wheelchair stairs",WCHC:"wheelchair complete",NLML:"non lactose meal|lactose free meal",GFML:"gluten free meal|gluten free",DHC:"dead head crew|deadhead crew"};
 const ALP=["Alfa","Bravo","Charlie","Delta","Echo","Foxtrot","Golf","Hotel","India","Juliett","Kilo","Lima","Mike","November","Oscar","Papa","Quebec","Romeo","Sierra","Tango","Uniform","Victor","Whiskey","X-ray","Yankee","Zulu"];
 const ALIAS_ALP={A:"alfa|alpha",J:"juliett|juliet",W:"whiskey|whisky",X:"x ray|xray"};
+const PAYS_CIE={A3:"Grèce",AY:"Finlande",BA:"Royaume-Uni",CZ:"Chine",EN:"Italie",FR:"Irlande",IV:"Bulgarie (base à Pristina, Kosovo)",KL:"Pays-Bas",LG:"Luxembourg",LH:"Allemagne",LO:"Pologne",LX:"Suisse",SK:"Danemark, Norvège, Suède",TP:"Portugal",TK:"Turquie",EC:"Autriche (easyJet Europe)",V7:"Espagne",EY:"Émirats arabes unis",UA:"États-Unis"};
+const stp=(cx,cy,r,rot=-90)=>{let p=[];for(let i=0;i<10;i++){const a=(rot+i*36)*Math.PI/180,rr=i%2?r*.382:r;p.push((cx+rr*Math.cos(a)).toFixed(2)+","+(cy+rr*Math.sin(a)).toFixed(2))}return p.join(" ")};
+const hz=(w,h,cs)=>cs.map((c,i)=>`<rect y="${h/cs.length*i}" width="${w}" height="${h/cs.length+.01}" fill="${c}"/>`).join("");
+const vt=(w,h,cs)=>cs.map((c,i)=>`<rect x="${w/cs.length*i}" width="${w/cs.length+.01}" height="${h}" fill="${c}"/>`).join("");
+const nordic=(w,h,bg,cr,x1,x2,y1,y2)=>`<rect width="${w}" height="${h}" fill="${bg}"/><rect x="${x1}" width="${x2-x1}" height="${h}" fill="${cr}"/><rect y="${y1}" width="${w}" height="${y2-y1}" fill="${cr}"/>`;
+const FLAGS={
+ "France":["0 0 30 20",()=>vt(30,20,["#0055A4","#fff","#EF4135"])],
+ "Italie":["0 0 30 20",()=>vt(30,20,["#009246","#fff","#CE2B37"])],
+ "Irlande":["0 0 30 15",()=>vt(30,15,["#169B62","#fff","#FF883E"])],
+ "Allemagne":["0 0 25 15",()=>hz(25,15,["#000","#DD0000","#FFCE00"])],
+ "Pays-Bas":["0 0 30 20",()=>hz(30,20,["#AE1C28","#fff","#21468B"])],
+ "Luxembourg":["0 0 25 15",()=>hz(25,15,["#EA141D","#fff","#00A1DE"])],
+ "Autriche":["0 0 30 20",()=>hz(30,20,["#C8102E","#fff","#C8102E"])],
+ "Bulgarie":["0 0 25 15",()=>hz(25,15,["#fff","#00966E","#D62612"])],
+ "Pologne":["0 0 16 10",()=>hz(16,10,["#fff","#DC143C"])],
+ "Espagne":["0 0 30 20",()=>`<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>`],
+ "Suède":["0 0 16 10",()=>nordic(16,10,"#006AA7","#FECC00",5,7,4,6)],
+ "Danemark":["0 0 37 28",()=>nordic(37,28,"#C8102E","#fff",12,16,12,16)],
+ "Norvège":["0 0 22 16",()=>nordic(22,16,"#BA0C2F","#fff",6,10,6,10)+`<rect x="7" width="2" height="16" fill="#00205B"/><rect y="7" width="22" height="2" fill="#00205B"/>`],
+ "Finlande":["0 0 18 11",()=>nordic(18,11,"#fff","#002F6C",5,8,4,7)],
+ "Suisse":["0 0 32 32",()=>`<rect width="32" height="32" fill="#DA291C"/><rect x="13" y="6" width="6" height="20" fill="#fff"/><rect x="6" y="13" width="20" height="6" fill="#fff"/>`],
+ "Tchéquie":["0 0 30 20",()=>hz(30,20,["#fff","#D7141A"])+`<path d="M0 0L15 10L0 20Z" fill="#11457E"/>`],
+ "Grèce":["0 0 27 18",()=>{let s="";for(let i=0;i<9;i++)s+=`<rect y="${i*2}" width="27" height="2.01" fill="${i%2?"#fff":"#0D5EAF"}"/>`;return s+`<rect width="10" height="10" fill="#0D5EAF"/><rect x="4" width="2" height="10" fill="#fff"/><rect y="4" width="10" height="2" fill="#fff"/>`}],
+ "Royaume-Uni":["0 0 60 30",()=>`<clipPath id="ukt"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" clip-path="url(#ukt)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/>`],
+ "Maroc":["0 0 30 20",()=>{const p=[0,2,4,1,3].map(k=>{const a=(-90+k*72)*Math.PI/180;return (15+5.6*Math.cos(a)).toFixed(2)+" "+(10.6+5.6*Math.sin(a)).toFixed(2)});return `<rect width="30" height="20" fill="#C1272D"/><path d="M${p.join("L")}Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="miter"/>`}],
+ "Égypte":["0 0 30 20",()=>hz(30,20,["#CE1126","#fff","#000"])+`<path d="M15 7.6l1.6 1.2v2.4l-1.6 1.2-1.6-1.2V8.8z" fill="#C09300"/>`],
+ "Turquie":["0 0 1200 800",()=>`<rect width="1200" height="800" fill="#E30A17"/><circle cx="425" cy="400" r="200" fill="#fff"/><circle cx="475" cy="400" r="160" fill="#E30A17"/><polygon fill="#fff" points="583.334,400 764.235,458.779 652.431,304.894 652.431,495.106 764.235,341.221"/>`],
+ "Tunisie":["-60 -40 120 80",()=>`<rect x="-60" y="-40" width="120" height="80" fill="#E70013"/><circle r="20" fill="#fff"/><circle r="15" fill="#E70013"/><circle cx="4" r="12" fill="#fff"/><path d="M-5 0l16.281-5.29L1.22 8.56V-8.56L11.28 5.29z" fill="#E70013"/>`],
+ "Cap-Vert":["0 0 1020 600",()=>{let s=`<rect width="1020" height="600" fill="#003893"/><rect y="300" width="1020" height="150" fill="#fff"/><rect y="350" width="1020" height="50" fill="#CF2027"/>`;for(let i=0;i<10;i++){const a=(i*36-90)*Math.PI/180;s+=`<polygon fill="#F7D116" points="${stp(382.5+225*Math.cos(a),375+225*Math.sin(a),37.5)}"/>`}return s}],
+ "Croatie":["0 0 30 15",()=>{let s=hz(30,15,["#FF0000","#fff","#171796"]);for(let r=0;r<5;r++)for(let c=0;c<5;c++)s+=`<rect x="${12.5+c}" y="${4.5+r}" width="1.01" height="1.01" fill="${(r+c)%2?"#fff":"#FF0000"}"/>`;return s+`<rect x="12.5" y="4.5" width="5" height="5" fill="none" stroke="#171796" stroke-width=".3"/>`}],
+ "Portugal":["0 0 30 20",()=>`<rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/><circle cx="12" cy="10" r="4.2" fill="none" stroke="#FFE000" stroke-width="1.2"/><path d="M10.3 7.8h3.4v3.2a1.7 1.7 0 0 1-3.4 0z" fill="#fff" stroke="#FF0000" stroke-width=".5"/>`],
+ "Malte":["0 0 30 20",()=>`<rect width="15" height="20" fill="#fff"/><rect x="15" width="15" height="20" fill="#CF142B"/><path d="M3.2 1.6h1.6v1.6h1.6v1.6H4.8v1.6H3.2V4.8H1.6V3.2h1.6z" fill="#A0A0A0" stroke="#CF142B" stroke-width=".25"/>`],
+ "Chine":["0 0 30 20",()=>`<rect width="30" height="20" fill="#EE1C25"/><polygon fill="#FFFF00" points="${stp(5,5,3)}"/><polygon fill="#FFFF00" points="${stp(10,2,1,-36)}"/><polygon fill="#FFFF00" points="${stp(12,4,1,-62)}"/><polygon fill="#FFFF00" points="${stp(12,7,1,-108)}"/><polygon fill="#FFFF00" points="${stp(10,9,1,-126)}"/>`],
+ "Émirats arabes unis":["0 0 12 6",()=>hz(12,6,["#009739","#fff","#000"])+`<rect width="3" height="6" fill="#EF3340"/>`],
+ "États-Unis":["0 0 190 100",()=>{let s="";for(let i=0;i<13;i++)s+=`<rect y="${i*100/13}" width="190" height="${100/13+.05}" fill="${i%2?"#fff":"#B22234"}"/>`;s+=`<rect width="76" height="${700/13}" fill="#3C3B6E"/>`;for(let r=0;r<9;r++){const n=r%2?5:6;for(let c=0;c<n;c++)s+=`<circle cx="${6.33+(r%2?6.33:0)+c*12.67}" cy="${5.38+r*5.38}" r="1.9" fill="#fff"/>`}return s}]
+};
+const FC={};
+function flagSvg(name){const f=FLAGS[name];if(!f)return "";return FC[name]||(FC[name]=`<svg class="flag" viewBox="${f[0]}" role="img" aria-label="Drapeau : ${name}" preserveAspectRatio="xMidYMid meet" style="aspect-ratio:${f[0].split(" ").slice(2).join("/")}">${f[1]()}</svg>`)}
+function flagsFor(txt){if(!txt)return "";const names=Object.keys(FLAGS).filter(n=>txt.includes(n)).sort((a,b)=>txt.indexOf(a)-txt.indexOf(b));return names.map(flagSvg).join("")}
 const NOTES={ARN:"Stockholm-Arlanda",MAH:"Mahón, la ville de l'aéroport de Minorque",TFS:"Tenerife Sur",FCO:"Fiumicino",BGY:"BerGamo",MXP:"Malpensa",LIN:"LINate",LCY:"London CitY",LHR:"London HeathRow",STN:"STaNsted",AGP:"Malaga, à ne pas confondre avec AGA = Agadir",AGA:"Agadir, à ne pas confondre avec AGP = Malaga",BIA:"BastIA, à ne pas confondre avec BIQ = Biarritz",BIQ:"BIarritz, à ne pas confondre avec BIA = Bastia",HER:"HERaklion, à ne pas confondre avec HEL = Helsinki",HEL:"HELsinki, à ne pas confondre avec HER = Heraklion",MAD:"MADrid ; MAH = Minorque, MAN = Manchester"};
 const PAYS={AGA:"Maroc",ALC:"Espagne",AMS:"Pays-Bas",ACE:"Espagne, Canaries",BCN:"Espagne",BIA:"France, Corse",BIQ:"France",BOD:"France",CLY:"France, Corse",CTA:"Italie, Sicile",CFU:"Grèce",DUB:"Irlande",EDI:"Royaume-Uni, Écosse",FUE:"Espagne, Canaries",GVA:"Suisse",HAM:"Allemagne",HEL:"Finlande",HRG:"Égypte",IST:"Turquie",SUF:"Italie, Calabre",LCY:"Royaume-Uni",LHR:"Royaume-Uni",STN:"Royaume-Uni",RAK:"Maroc",AGP:"Espagne",MAN:"Royaume-Uni",MAH:"Espagne, Baléares",MUC:"Allemagne",NCE:"France",PMO:"Italie, Sicile",CDG:"France",PRG:"Tchéquie",RMI:"Italie",SID:"Cap-Vert",ARN:"Suède",TUN:"Tunisie",VCE:"Italie",WAW:"Pologne",AJA:"France, Corse",LEI:"Espagne",AYT:"Turquie",ATH:"Grèce",BRI:"Italie",BER:"Allemagne",BVC:"Cap-Vert",BDS:"Italie",CAG:"Italie, Sardaigne",CPH:"Danemark",DJE:"Tunisie",DBV:"Croatie",NBE:"Tunisie",FAO:"Portugal",FRA:"Allemagne",FNC:"Portugal, Madère",HER:"Grèce, Crète",IBZ:"Espagne, Baléares",XRY:"Espagne",LPA:"Espagne, Canaries",LIS:"Portugal",MAD:"Espagne",MLA:"Malte",BGY:"Italie",MXP:"Italie",LIN:"Italie",MRS:"France",NAP:"Italie",OLB:"Italie, Sardaigne",PMI:"Espagne, Baléares",OPO:"Portugal",RHO:"Grèce",FCO:"Italie",TFS:"Espagne, Canaries",VAR:"Bulgarie",VIE:"Autriche",ZRH:"Suisse",ZAD:"Croatie"};
-const pays=it=>S.deck==="apt"&&PAYS[it.c]?PAYS[it.c]:"";
-const lab=it=>esc(it.n)+(pays(it)?` <em class="pays">${esc(pays(it))}</em>`:"");
-const txt=it=>esc(it.n)+(pays(it)?` (${esc(pays(it))})`:"");
+const pays=it=>(S.deck==="apt"?PAYS[it.c]:S.deck==="cie"?PAYS_CIE[it.c]:"")||"";
+const lab=it=>esc(it.n)+(pays(it)?` <em class="pays">${flagsFor(pays(it))}${esc(pays(it))}</em>`:"");
+const txt=it=>esc(it.n)+(pays(it)?` (${flagsFor(pays(it))}${esc(pays(it))})`:"");
 const ALIAS={AGA:"agadir",ALC:"alicante",AMS:"amsterdam",ACE:"arrecife|lanzarote|arrecife lanzarote",BCN:"barcelona|barcelone",BIA:"bastia",BIQ:"biarritz",BOD:"bordeaux",CLY:"calvi",CTA:"catania|catane",CFU:"corfu|corfou",DUB:"dublin",EDI:"edimbourg|edinburgh",FUE:"fuerteventura",GVA:"geneva|geneve",HAM:"hamburg|hambourg",HEL:"helsinki",HRG:"hurghada",IST:"istanbul",SUF:"lamezia terme|lamezia",LCY:"london city|londres city|city",LHR:"london heathrow|londres heathrow|heathrow",STN:"london stansted|londres stansted|stansted",RAK:"marrakesch|marrakech|marrakesh",AGP:"malaga",MAN:"manchester",MAH:"minorqua|minorque|menorca|mahon",MUC:"munich|munchen",NCE:"nice",PMO:"palermo|palerme",CDG:"paris cdg|paris|cdg|charles de gaulle|paris charles de gaulle",PRG:"prague|praha",RMI:"rimini",SID:"sal|ile de sal",ARN:"stockholm|stockholm arlanda|arlanda",TUN:"tunis",VCE:"venice|venise|venezia",WAW:"warsaw|varsovie",AJA:"ajaccio",LEI:"almeria",AYT:"antalya",ATH:"athens|athenes",BRI:"bari",BER:"berlin",BVC:"boa vista",BDS:"brindisi",CAG:"cagliari",CPH:"copenhagen|copenhague",DJE:"djerba",DBV:"dubrovnik",NBE:"enfidha",FAO:"faro",FRA:"francfort|frankfurt",FNC:"funchal|madere",HER:"heraklion|iraklion",IBZ:"ibiza",XRY:"jerez de la frontera|jerez",LPA:"las palmas|gran canaria",LIS:"lisbon|lisbonne",MAD:"madrid",MLA:"malta|malte",BGY:"milan bergamo|bergamo|bergame",MXP:"milan malpensa|malpensa",LIN:"milan linate|linate",MRS:"marseille",NAP:"naples|napoli",OLB:"olbia",PMI:"palma de mallorca|palma|mallorca|majorque|palma de majorque",OPO:"porto",RHO:"rhodos|rhodes",FCO:"rome fiumicino|rome|roma|fiumicino",TFS:"teneriffe|tenerife|tenerife sud|tenerife sur",VAR:"varna",VIE:"vienna|vienne|wien",ZRH:"zurich",ZAD:"zadar",
 A3:"aegean",AY:"finnair",BA:"british airways|british",CZ:"china southern",EN:"air dolomiti|dolomiti",FR:"ryanair",IV:"gp aviation|gp",KL:"klm",LG:"luxair",LH:"lufthansa",LO:"lot",LX:"swiss",SK:"sas",TP:"tap air portugal|tap|tap portugal",TK:"turkish airlines|turkish",EC:"easyjet|easy jet",V7:"volotea",EY:"etihad",UA:"united|united airlines"};
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^(l )?aeroport (de |d )?/,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(l )?aeroport (de |d )?/,"");
@@ -372,7 +412,7 @@ function renderPlay(){
   const q=R.qs[R.i],it=byCode(q.c),a=R.ans[R.i],tot=R.qs.length;
   const errs=R.ans.filter(x=>x&&!x.ok).length;
   const head=q.dir==="n2c"
-    ?`<small>${META[S.deck].qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${esc(it.n)}</div>${pays(it)?`<div class="ctry">${esc(pays(it))}</div>`:""}`
+    ?`<small>${META[S.deck].qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${esc(it.n)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}`
     :`<small>${META[S.deck].qc}</small><span class="sign">${esc(it.c)}</span>`;
   let body,tip="";
   if(typed(q)){
