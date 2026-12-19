@@ -1,5 +1,5 @@
 // Garde le quiz disponible hors connexion. Le réseau passe en premier pour recevoir les mises à jour.
-const CACHE = "quiz-codes-v3";
+const CACHE = "quiz-codes-v5";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
