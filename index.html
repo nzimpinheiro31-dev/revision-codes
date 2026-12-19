@@ -155,6 +155,52 @@ h3{margin:18px 0 8px}
 .grid{grid-template-columns:minmax(0,1fr)}
 .ring{width:120px;height:120px}.ring div{width:96px;height:96px;font-size:30px}
 }
+/*v2*/
+/* v2 modern */
+body{background:radial-gradient(1200px 500px at 50% -120px,light-dark(#d7f0fa,#0e2a3a),transparent 70%),var(--bg)}
+header{position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+.route{position:absolute;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none}
+h1{letter-spacing:-.01em}
+.card{border:0;border-radius:24px;box-shadow:0 1px 2px rgba(10,60,90,.06),0 12px 40px rgba(10,60,90,.10)}
+h2{letter-spacing:-.01em}
+.deck{position:relative;transition:transform .15s,box-shadow .15s,border-color .15s;background:var(--card)}
+.deck:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(10,80,120,.12)}
+.deck[aria-pressed=true]{background:linear-gradient(160deg,light-dark(#eaf8fd,#10303f),var(--card));box-shadow:0 8px 22px rgba(10,143,200,.18)}
+.deck[aria-pressed=true]::after{content:"✓";position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#fff;font-size:13px;font-weight:700}
+.prog b{background:linear-gradient(90deg,var(--teal),var(--ok))}
+.seg{background:var(--soft);padding:5px;border-radius:16px;gap:5px}
+.seg button{border:0;border-radius:12px;background:transparent;transition:background .15s,color .15s}
+.seg button:hover{background:light-dark(#e3f1f7,#1d2b36)}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--sky),var(--teal));box-shadow:0 4px 12px rgba(10,143,200,.3)}
+.btn{background:linear-gradient(135deg,var(--sky),var(--teal));border-radius:14px;box-shadow:0 6px 16px rgba(10,143,200,.28);transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:var(--soft);box-shadow:none;border:2px solid var(--line)}
+.btn.warn{background:linear-gradient(135deg,#f0a030,#e46a2e);box-shadow:0 6px 16px rgba(228,106,46,.28)}
+.btn.sm{border-radius:12px}
+.how li{background:linear-gradient(160deg,var(--soft),var(--card));border:1px solid var(--line)}
+.it{background:var(--card);transition:border-color .15s}
+.it:hover{border-color:var(--teal)}
+.bar{height:10px;background:var(--soft)}
+.bar b{background:linear-gradient(90deg,var(--sky),var(--teal))}
+.q .sign{position:relative;background:linear-gradient(160deg,#e8f8fd,#bfe8f6);border-radius:18px;box-shadow:0 10px 28px rgba(10,110,160,.18),inset 0 -4px 0 rgba(5,80,111,.12);outline:2px dashed rgba(5,80,111,.22);outline-offset:-10px}
+.opt{border-radius:16px;background:var(--card);transition:transform .12s,border-color .15s,box-shadow .15s}
+.opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(10,80,120,.12)}
+.opt.ok::after,.opt.bad::after{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 system-ui,sans-serif;color:#fff;letter-spacing:0}
+.opt.ok::after{content:"✓";background:var(--ok)}.opt.ok,.opt.bad{padding-right:46px}
+.opt.bad::after{content:"✕";background:var(--bad)}
+.type input{border-radius:16px;background:var(--card)}
+.type input:focus{box-shadow:0 0 0 4px rgba(22,179,198,.2)}
+.fb{border-radius:18px}
+.ring{background:conic-gradient(var(--c,var(--ok)) calc(var(--p)*1%),var(--soft) 0)}
+.errs li{border-radius:14px}
+.disc{opacity:.85}
+@media(max-width:560px){
+#home .go{position:sticky;bottom:10px;z-index:3;margin:20px -6px 0;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(10,60,90,.18)}
+#home .go .btn.big{min-height:52px;flex:1 1 140px;font-size:17px}
+.deck[aria-pressed=true]::after{top:8px;right:8px;width:20px;height:20px;font-size:11px}
+.seg{padding:4px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
 </style>
 </head>
@@ -165,6 +211,7 @@ if(!ok){document.body.classList.add("locked");const g=document.getElementById("g
 document.getElementById("gf").addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();const v=document.getElementById("gp").value.trim().toLowerCase();if(f("qc:"+v)===H){try{localStorage.setItem(K,H)}catch(e){}g.remove();document.body.classList.remove("locked")}else{document.getElementById("ge").textContent="Mot de passe incorrect.";document.getElementById("gp").select()}},true)}}</script>
 
 <header>
+<svg class="route" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 170 C 200 40, 520 40, 820 120" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 10"/><circle cx="-20" cy="170" r="5" fill="#fff"/><circle cx="820" cy="120" r="5" fill="#fff"/></svg>
   <div class="wrap">
     <div class="brand"><span class="sign" aria-hidden="true">✈</span><div><h1>Quiz codes aéroports</h1><small id="sub">Aéroports et compagnies aériennes</small></div></div>
     <div class="streak" aria-live="polite" title="Quiz sans faute d'affilée"><span>Sans faute d'affilée</span><div class="dots" id="dots"></div></div>
@@ -276,7 +323,7 @@ const NOTES={ARN:"Stockholm-Arlanda",MAH:"Mahón, la ville de l'aéroport de Min
 const PAYS={AGA:"Maroc",ALC:"Espagne",AMS:"Pays-Bas",ACE:"Espagne, Canaries",BCN:"Espagne",BIA:"France, Corse",BIQ:"France",BOD:"France",CLY:"France, Corse",CTA:"Italie, Sicile",CFU:"Grèce",DUB:"Irlande",EDI:"Royaume-Uni, Écosse",FUE:"Espagne, Canaries",GVA:"Suisse",HAM:"Allemagne",HEL:"Finlande",HRG:"Égypte",IST:"Turquie",SUF:"Italie, Calabre",LCY:"Royaume-Uni",LHR:"Royaume-Uni",STN:"Royaume-Uni",RAK:"Maroc",AGP:"Espagne",MAN:"Royaume-Uni",MAH:"Espagne, Baléares",MUC:"Allemagne",NCE:"France",PMO:"Italie, Sicile",CDG:"France",PRG:"Tchéquie",RMI:"Italie",SID:"Cap-Vert",ARN:"Suède",TUN:"Tunisie",VCE:"Italie",WAW:"Pologne",AJA:"France, Corse",LEI:"Espagne",AYT:"Turquie",ATH:"Grèce",BRI:"Italie",BER:"Allemagne",BVC:"Cap-Vert",BDS:"Italie",CAG:"Italie, Sardaigne",CPH:"Danemark",DJE:"Tunisie",DBV:"Croatie",NBE:"Tunisie",FAO:"Portugal",FRA:"Allemagne",FNC:"Portugal, Madère",HER:"Grèce, Crète",IBZ:"Espagne, Baléares",XRY:"Espagne",LPA:"Espagne, Canaries",LIS:"Portugal",MAD:"Espagne",MLA:"Malte",BGY:"Italie",MXP:"Italie",LIN:"Italie",MRS:"France",NAP:"Italie",OLB:"Italie, Sardaigne",PMI:"Espagne, Baléares",OPO:"Portugal",RHO:"Grèce",FCO:"Italie",TFS:"Espagne, Canaries",VAR:"Bulgarie",VIE:"Autriche",ZRH:"Suisse",ZAD:"Croatie"};
 const pays=it=>(S.deck==="apt"?PAYS[it.c]:S.deck==="cie"?PAYS_CIE[it.c]:"")||"";
 const lab=it=>esc(it.n)+(pays(it)?` <em class="pays">${flagsFor(pays(it))}${esc(pays(it))}</em>`:"");
-const txt=it=>esc(it.n)+(pays(it)?` (${flagsFor(pays(it))}${esc(pays(it))})`:"");
+const txt=it=>esc(it.n)+(pays(it)?` <span style="white-space:nowrap">(${flagsFor(pays(it))}${esc(pays(it))})</span>`:"");
 const ALIAS={AGA:"agadir",ALC:"alicante",AMS:"amsterdam",ACE:"arrecife|lanzarote|arrecife lanzarote",BCN:"barcelona|barcelone",BIA:"bastia",BIQ:"biarritz",BOD:"bordeaux",CLY:"calvi",CTA:"catania|catane",CFU:"corfu|corfou",DUB:"dublin",EDI:"edimbourg|edinburgh",FUE:"fuerteventura",GVA:"geneva|geneve",HAM:"hamburg|hambourg",HEL:"helsinki",HRG:"hurghada",IST:"istanbul",SUF:"lamezia terme|lamezia",LCY:"london city|londres city|city",LHR:"london heathrow|londres heathrow|heathrow",STN:"london stansted|londres stansted|stansted",RAK:"marrakesch|marrakech|marrakesh",AGP:"malaga",MAN:"manchester",MAH:"minorqua|minorque|menorca|mahon",MUC:"munich|munchen",NCE:"nice",PMO:"palermo|palerme",CDG:"paris cdg|paris|cdg|charles de gaulle|paris charles de gaulle",PRG:"prague|praha",RMI:"rimini",SID:"sal|ile de sal",ARN:"stockholm|stockholm arlanda|arlanda",TUN:"tunis",VCE:"venice|venise|venezia",WAW:"warsaw|varsovie",AJA:"ajaccio",LEI:"almeria",AYT:"antalya",ATH:"athens|athenes",BRI:"bari",BER:"berlin",BVC:"boa vista",BDS:"brindisi",CAG:"cagliari",CPH:"copenhagen|copenhague",DJE:"djerba",DBV:"dubrovnik",NBE:"enfidha",FAO:"faro",FRA:"francfort|frankfurt",FNC:"funchal|madere",HER:"heraklion|iraklion",IBZ:"ibiza",XRY:"jerez de la frontera|jerez",LPA:"las palmas|gran canaria",LIS:"lisbon|lisbonne",MAD:"madrid",MLA:"malta|malte",BGY:"milan bergamo|bergamo|bergame",MXP:"milan malpensa|malpensa",LIN:"milan linate|linate",MRS:"marseille",NAP:"naples|napoli",OLB:"olbia",PMI:"palma de mallorca|palma|mallorca|majorque|palma de majorque",OPO:"porto",RHO:"rhodos|rhodes",FCO:"rome fiumicino|rome|roma|fiumicino",TFS:"teneriffe|tenerife|tenerife sud|tenerife sur",VAR:"varna",VIE:"vienna|vienne|wien",ZRH:"zurich",ZAD:"zadar",
 A3:"aegean",AY:"finnair",BA:"british airways|british",CZ:"china southern",EN:"air dolomiti|dolomiti",FR:"ryanair",IV:"gp aviation|gp",KL:"klm",LG:"luxair",LH:"lufthansa",LO:"lot",LX:"swiss",SK:"sas",TP:"tap air portugal|tap|tap portugal",TK:"turkish airlines|turkish",EC:"easyjet|easy jet",V7:"volotea",EY:"etihad",UA:"united|united airlines"};
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^(l )?aeroport (de |d )?/,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(l )?aeroport (de |d )?/,"");
@@ -377,7 +424,7 @@ function render(){
 function renderHome(){
   $("decks").innerHTML=Object.entries(DECKS).map(([k,d])=>{
     const m=mastered(k),n=d.items.length;
-    return `<button class="deck" data-act="deck" data-v="${k}" aria-pressed="${S.deck===k}"><span class="sign">${META[k].sample}</span><b>${META[k].name}</b><span>${n} ${META[k].unit} · ${m} maîtrisés</span><div class="prog"><b style="width:${m/n*100}%"></b></div></button>`;
+    return `<button class="deck" data-act="deck" data-v="${k}" aria-pressed="${S.deck===k}"><span class="sign">${META[k].sample}</span><b>${META[k].name}</b><span>${n} ${META[k].unit} · ${m} maîtrisés${S.streak[k]?` · série ${Math.min(S.streak[k],3)}/3`:""}</span><div class="prog"><b style="width:${m/n*100}%"></b></div></button>`;
   }).join("");
   const P=META[S.deck].P;
   seg("seg-mode",[["qcm","Choix multiple","4 propositions"],["type","Écrire la réponse","le plus efficace"]],S.mode,"mode");
@@ -452,7 +499,7 @@ function answer(pick,raw){
   const q=R.qs[R.i],ok=pick===q.c,t=st(q.c);
   t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
   R.ans[R.i]=raw!==undefined?{pick,ok,raw}:{pick,ok};
-  fx=ok?"ok":"bad";
+  fx=ok?"ok":"bad";if(!ok)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
   render();
   if(ok){const at=R.i;setTimeout(()=>{if(run()===R&&R.i===at&&!R.done&&S.view==="quiz")next()},800)}
 }
