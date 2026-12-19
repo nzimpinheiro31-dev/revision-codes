@@ -258,6 +258,36 @@ h3{margin:20px 0 8px}
 .tiles{grid-template-columns:minmax(0,1fr)}
 .top .count{font-size:14px}.xs-hide{display:none}.type.nm input{font-size:17px}
 }
+/* v6 cartes, animations, accessibilite */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px}
+.fcw{perspective:1200px;margin:0 auto 18px;max-width:560px}
+.fc{position:relative;display:block;width:100%;min-height:270px;cursor:pointer;border-radius:16px;outline-offset:4px;transition:transform .32s ease,opacity .32s ease}
+.fci{position:relative;width:100%;min-height:270px;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.fc.flipped .fci{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px 18px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 3px 0 var(--line)}
+.face small{display:block;color:var(--mut);font:700 13px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.face .note{margin:10px 0 0;color:var(--mut);font-size:14.5px}
+.face.front{background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--line) 35%,transparent) 14px 15px),var(--card)}
+.face.back{transform:rotateY(180deg);border:2px solid var(--ink)}
+.fc:hover .face.front{border-color:var(--ink)}
+.fc.yes{transform:translateX(40px) rotate(4deg);opacity:0}
+.fc.no{transform:translateX(-40px) rotate(-4deg);opacity:0}
+.fc.yes .face{border-color:var(--ok);background:var(--okbg)}
+.fc.no .face{border-color:var(--bad);background:var(--badbg)}
+.cardbtns{margin-top:0}
+.fcode{font-size:20px;margin-bottom:10px}
+.btn.good{background:var(--ok);color:var(--card)}
+.opt.ok.pop{animation:okglow .6s ease-out}
+@keyframes okglow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent);transform:scale(1)}35%{transform:scale(1.035)}100%{box-shadow:0 0 0 14px transparent;transform:scale(1)}}
+.opt.ok::after,.opt.bad::after{animation:badge .35s cubic-bezier(.3,1.6,.6,1) both}
+@keyframes badge{from{transform:translateY(-50%) scale(0)}to{transform:translateY(-50%) scale(1)}}
+.fb.wrong p b.t{animation:stamp .4s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(1.8)}to{opacity:1;transform:rotate(-3deg) scale(1)}}
+.type.okk input{animation:okglow .6s ease-out}
+.cfb>span{display:inline-block;animation:rin .25s ease-out}
+.opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-color:var(--ink)}
+.sign,.mini,.flap,.ring div{outline:1px solid light-dark(transparent,#3d444e);outline-offset:-1px}
+@media(max-width:560px){.fc,.fci{min-height:240px}.cardbtns .btn.big{flex:1 1 130px;font-size:16px;padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -397,8 +427,9 @@ function flagsFor(txt){if(!txt)return "";const names=Object.keys(FLAGS).filter(n
 const NOTES={ARN:"Stockholm-Arlanda",MAH:"Mahón, la ville de l'aéroport de Minorque",TFS:"Tenerife Sur",FCO:"Fiumicino",BGY:"BerGamo",MXP:"Malpensa",LIN:"LINate",LCY:"London CitY",LHR:"London HeathRow",STN:"STaNsted",AGP:"Malaga, à ne pas confondre avec AGA = Agadir",AGA:"Agadir, à ne pas confondre avec AGP = Malaga",BIA:"BastIA, à ne pas confondre avec BIQ = Biarritz",BIQ:"BIarritz, à ne pas confondre avec BIA = Bastia",HER:"HERaklion, à ne pas confondre avec HEL = Helsinki",HEL:"HELsinki, à ne pas confondre avec HER = Heraklion",MAD:"MADrid ; MAH = Minorque, MAN = Manchester"};
 const PAYS={AGA:"Maroc",ALC:"Espagne",AMS:"Pays-Bas",ACE:"Espagne, Canaries",BCN:"Espagne",BIA:"France, Corse",BIQ:"France",BOD:"France",CLY:"France, Corse",CTA:"Italie, Sicile",CFU:"Grèce",DUB:"Irlande",EDI:"Royaume-Uni, Écosse",FUE:"Espagne, Canaries",GVA:"Suisse",HAM:"Allemagne",HEL:"Finlande",HRG:"Égypte",IST:"Turquie",SUF:"Italie, Calabre",LCY:"Royaume-Uni",LHR:"Royaume-Uni",STN:"Royaume-Uni",RAK:"Maroc",AGP:"Espagne",MAN:"Royaume-Uni",MAH:"Espagne, Baléares",MUC:"Allemagne",NCE:"France",PMO:"Italie, Sicile",CDG:"France",PRG:"Tchéquie",RMI:"Italie",SID:"Cap-Vert",ARN:"Suède",TUN:"Tunisie",VCE:"Italie",WAW:"Pologne",AJA:"France, Corse",LEI:"Espagne",AYT:"Turquie",ATH:"Grèce",BRI:"Italie",BER:"Allemagne",BVC:"Cap-Vert",BDS:"Italie",CAG:"Italie, Sardaigne",CPH:"Danemark",DJE:"Tunisie",DBV:"Croatie",NBE:"Tunisie",FAO:"Portugal",FRA:"Allemagne",FNC:"Portugal, Madère",HER:"Grèce, Crète",IBZ:"Espagne, Baléares",XRY:"Espagne",LPA:"Espagne, Canaries",LIS:"Portugal",MAD:"Espagne",MLA:"Malte",BGY:"Italie",MXP:"Italie",LIN:"Italie",MRS:"France",NAP:"Italie",OLB:"Italie, Sardaigne",PMI:"Espagne, Baléares",OPO:"Portugal",RHO:"Grèce",FCO:"Italie",TFS:"Espagne, Canaries",VAR:"Bulgarie",VIE:"Autriche",ZRH:"Suisse",ZAD:"Croatie"};
 const pays=it=>(it.k==="apt"?PAYS[it.c]:it.k==="cie"?PAYS_CIE[it.c]:"")||"";
-const lab=it=>esc(it.n)+(pays(it)?` <em class="pays">${flagsFor(pays(it))}${esc(pays(it))}</em>`:"");
-const txt=it=>esc(it.n)+(pays(it)?` <span style="white-space:nowrap">(${flagsFor(pays(it))}${esc(pays(it))})</span>`:"");
+const nmx=it=>it.k==="abr"?`<span lang="en">${esc(it.n)}</span>`:esc(it.n);
+const lab=it=>nmx(it)+(pays(it)?` <em class="pays">${flagsFor(pays(it))}${esc(pays(it))}</em>`:"");
+const txt=it=>nmx(it)+(pays(it)?` <span style="white-space:nowrap">(${flagsFor(pays(it))}${esc(pays(it))})</span>`:"");
 const ALIAS={AGA:"agadir",ALC:"alicante",AMS:"amsterdam",ACE:"arrecife|lanzarote|arrecife lanzarote",BCN:"barcelona|barcelone",BIA:"bastia",BIQ:"biarritz",BOD:"bordeaux",CLY:"calvi",CTA:"catania|catane",CFU:"corfu|corfou",DUB:"dublin",EDI:"edimbourg|edinburgh",FUE:"fuerteventura",GVA:"geneva|geneve",HAM:"hamburg|hambourg",HEL:"helsinki",HRG:"hurghada",IST:"istanbul",SUF:"lamezia terme|lamezia",LCY:"london city|londres city|city",LHR:"london heathrow|londres heathrow|heathrow",STN:"london stansted|londres stansted|stansted",RAK:"marrakesch|marrakech|marrakesh",AGP:"malaga",MAN:"manchester",MAH:"minorqua|minorque|menorca|mahon",MUC:"munich|munchen",NCE:"nice",PMO:"palermo|palerme",CDG:"paris cdg|paris|cdg|charles de gaulle|paris charles de gaulle",PRG:"prague|praha",RMI:"rimini",SID:"sal|ile de sal",ARN:"stockholm|stockholm arlanda|arlanda",TUN:"tunis",VCE:"venice|venise|venezia",WAW:"warsaw|varsovie",AJA:"ajaccio",LEI:"almeria",AYT:"antalya",ATH:"athens|athenes",BRI:"bari",BER:"berlin",BVC:"boa vista",BDS:"brindisi",CAG:"cagliari",CPH:"copenhagen|copenhague",DJE:"djerba",DBV:"dubrovnik",NBE:"enfidha",FAO:"faro",FRA:"francfort|frankfurt",FNC:"funchal|madere",HER:"heraklion|iraklion",IBZ:"ibiza",XRY:"jerez de la frontera|jerez",LPA:"las palmas|gran canaria",LIS:"lisbon|lisbonne",MAD:"madrid",MLA:"malta|malte",BGY:"milan bergamo|bergamo|bergame",MXP:"milan malpensa|malpensa",LIN:"milan linate|linate",MRS:"marseille",NAP:"naples|napoli",OLB:"olbia",PMI:"palma de mallorca|palma|mallorca|majorque|palma de majorque",OPO:"porto",RHO:"rhodos|rhodes",FCO:"rome fiumicino|rome|roma|fiumicino",TFS:"teneriffe|tenerife|tenerife sud|tenerife sur",VAR:"varna",VIE:"vienna|vienne|wien",ZRH:"zurich",ZAD:"zadar",
 A3:"aegean",AY:"finnair",BA:"british airways|british",CZ:"china southern",EN:"air dolomiti|dolomiti",FR:"ryanair",IV:"gp aviation|gp",KL:"klm",LG:"luxair",LH:"lufthansa",LO:"lot",LX:"swiss",SK:"sas",TP:"tap air portugal|tap|tap portugal",TK:"turkish airlines|turkish",EC:"easyjet|easy jet",V7:"volotea",EY:"etihad",UA:"united|united airlines"};
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^(l )?aeroport (de |d )?/,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(l )?aeroport (de |d )?/,"");
@@ -496,6 +527,7 @@ const mastered=k=>k==="mix"?REAL.reduce((a,x)=>a+mastered(x),0):DECKS[k].items.f
 function render(){
   dots();
   $("sub").textContent=META[S.deck].sub;
+  if(CD){$("home").hidden=true;$("play").hidden=false;document.body.classList.add("playing");renderCards();save();return}
   if(CH){$("home").hidden=true;$("play").hidden=false;document.body.classList.add("playing");renderChrono();save();return}
   const play=S.view==="quiz"&&run();
   $("home").hidden=!!play;$("play").hidden=!play;document.body.classList.toggle("playing",!!play);
@@ -521,7 +553,7 @@ function renderHome(){
   if(miss&&!R)g+=`<button class="btn big warn" data-act="drillmissed">Retravailler mes ${miss} erreur${miss>1?"s":""}</button>`;
   $("go").innerHTML=g;
   const best=S.best[S.deck]||0;
-  $("go2").innerHTML=`<button class="btn big chr" data-act="chrono"><span class="ic" aria-hidden="true">⏱</span><span>Mode chrono 60 s<small>${best?`Ton record : ${best} bonne${best>1?"s":""} réponse${best>1?"s":""}`:"Un maximum de bonnes réponses en 1 minute"}</small></span></button>`;
+  $("go2").innerHTML=`<button class="btn big chr" data-act="chrono"><span class="ic" aria-hidden="true">⏱</span><span>Mode chrono 60 s<small>${best?`Ton record : ${best} bonne${best>1?"s":""} réponse${best>1?"s":""}`:"Un maximum de bonnes réponses en 1 minute"}</small></span></button><button class="btn big chr" data-act="cards"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5 4 7l3.2 13.3a2 2 0 0 0 2.4 1.5l6.4-1.6"/></svg></span><span>Mode cartes<small>Retourne la carte et dis si tu savais</small></span></button>`;
   renderStats();renderInst();
   $("listcard").hidden=S.deck==="mix";
   renderList();
@@ -638,7 +670,7 @@ function drill(codes){if(codes&&codes.length){abandon();S.run[S.deck]=build(code
 function qHead(q,it){
   const M=META[q.k];
   return q.dir==="n2c"
-    ?`<small>${M.qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${esc(it.n)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}`
+    ?`<small>${M.qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${nmx(it)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}`
     :`<small>${M.qc}</small>${flap(it.c)}`;
 }
 /* apparence, sons */
@@ -714,6 +746,64 @@ function renderInst(){
     :"Dans le menu du navigateur, choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>. Le quiz s'ouvrira comme une appli, même sans connexion.";
   $("inst-b").hidden=!BIP;
 }
+/* cartes */
+let CD=null;
+function startCards(only){
+  quitChrono();
+  const R=build(only&&only.length?only:undefined);
+  CD={k:S.deck,cards:R.qs.map(q=>({k:q.k,c:q.c,dir:q.dir})),i:0,flipped:false,res:[],done:false,busy:false};
+  lastQ="";render();scrollTo(0,0);
+}
+function cardFace(it,dir,side){
+  const showCode=(dir==="c2n")===(side==="front");
+  const M=META[it.k];
+  if(showCode)return `<small>${side==="front"?(it.k==="alp"?"Quel mot ?":M.qc):(it.k==="alp"?"Lettre":"Code")}</small>${flap(it.c)}`;
+  const note=side==="back"&&it.k==="apt"&&NOTES[it.c]?`<p class="note">Astuce : ${esc(NOTES[it.c])}</p>`:"";
+  return `<small>${side==="front"?(it.k==="alp"?"Quelle lettre ?":"Quel est le code ?"):(it.k==="alp"?"Mot":M.P)}</small>${side==="back"?`<span class="mini fcode">${esc(it.c)}</span>`:""}<div class="city${it.n.length>24?" long":""}">${nmx(it)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}${note}`;
+}
+function cardCtl(){
+  return CD.flipped
+    ?`<div class="go cardbtns"><button class="btn big warn" data-act="cardno"><span aria-hidden="true">✕</span> Je ne savais pas</button><button class="btn big good" data-act="cardyes"><span aria-hidden="true">✓</span> Je savais</button></div>`
+    :`<div class="go cardbtns"><button class="btn big" data-act="turn">Retourner la carte</button></div>`;
+}
+function flipCard(){
+  if(!CD||CD.done||CD.flipped||CD.busy)return;
+  CD.flipped=true;const c=$("fc");
+  if(c){c.classList.add("flipped");c.querySelector(".front").setAttribute("aria-hidden","true");c.querySelector(".back").removeAttribute("aria-hidden")}
+  $("fcc").innerHTML=cardCtl();
+  const it=byCode(CD.cards[CD.i].c,CD.cards[CD.i].k);$("fcl").textContent=`Réponse : ${it.c} = ${it.n}${pays(it)?", "+pays(it):""}`;
+}
+function cardAnswer(ok){
+  if(!CD||CD.done||!CD.flipped||CD.busy)return;
+  CD.busy=true;
+  const cd=CD.cards[CD.i],t=st(cd.c,cd.k);t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
+  CD.res[CD.i]=ok;beep(ok?"ok":"bad");save();
+  const c=$("fc");if(c)c.classList.add(ok?"yes":"no");
+  const me=CD;
+  setTimeout(()=>{if(CD!==me)return;CD.busy=false;CD.i++;CD.flipped=false;if(CD.i>=CD.cards.length){CD.done=true;if(CD.res.every(Boolean))beep("win")}render()},reduced()?0:320);
+}
+const reduced=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function renderCards(){
+  const N=CD.cards.length;
+  if(CD.done){
+    const good=CD.res.filter(Boolean).length,bad=CD.cards.filter((c,i)=>!CD.res[i]);
+    const ring=`<div class="ring" style="--p:${good/N*100};--c:${bad.length?"var(--teal)":"var(--ok)"}"><div>${good}/${N}</div></div>`;
+    const errList=bad.length?`<h3>Pas encore sues</h3><ul class="errs">`+bad.map(c=>{const it=byCode(c.c,c.k);return `<li><span class="mini">${esc(it.c)}</span><span>${lab(it)}</span></li>`}).join("")+`</ul>`:"";
+    $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu">← Menu</button><span class="count">Cartes · ${esc(META[CD.k].name)}</span></div><div class="res enter">${ring}<h2>${bad.length?`Tu savais ${good} carte${good>1?"s":""} sur ${N}`:"Tu savais toutes les cartes !"}</h2>${errList}<div class="go">${bad.length?`<button class="btn big" data-act="cardsagain">Revoir ${bad.length>1?`ces ${bad.length} cartes`:"cette carte"}</button><button class="btn big warn" data-act="cardsdrill">Les travailler en quiz</button>`:""}<button class="btn big${bad.length?" alt":""}" data-act="cards">Nouveau paquet</button></div></div><p class="keys">Entrée pour le premier bouton · Échap pour le menu</p>`;
+    const b=$("quiz").querySelector(".res .btn");if(b)b.focus({preventScroll:true});
+    return;
+  }
+  const cd=CD.cards[CD.i],it=byCode(cd.c,cd.k);
+  $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu" aria-label="Retour au menu">← Menu</button><span class="count">Carte ${CD.i+1}&nbsp;/&nbsp;${N}</span><span class="score" aria-label="Cartes sues">${CD.res.filter(Boolean).length} ✓</span></div>
+  <div class="bar"><b style="width:${CD.i/N*100}%"></b></div>
+  <div class="meta">${esc(META[CD.k].name)}</div>
+  <div class="fcw enter"><div class="fc${CD.flipped?" flipped":""}" id="fc" role="button" tabindex="0" data-act="turn" aria-describedby="fch"><div class="fci"><div class="face front">${cardFace(it,cd.dir,"front")}</div><div class="face back" aria-hidden="true">${cardFace(it,cd.dir,"back")}</div></div></div></div>
+  <p class="sr" id="fch">Appuie sur la carte ou sur Espace pour la retourner.</p><p class="sr" aria-live="polite" id="fcl"></p>
+  <div id="fcc">${cardCtl()}</div>
+  <p class="keys">Espace pour retourner · ← je ne savais pas · → je savais · Échap pour le menu</p>`;
+  $("fc").focus({preventScroll:true});
+}
+
 /* chrono */
 const CHRONO=60;let CH=null,CT=null;
 function chronoQ(){
@@ -722,7 +812,7 @@ function chronoQ(){
   return makeQ(it);
 }
 function startChrono(){
-  clearInterval(CT);
+  clearInterval(CT);CD=null;
   CH={k:S.deck,end:Date.now()+CHRONO*1000,score:0,n:0,errs:[],recent:[],last:"",done:false};
   CH.q=chronoQ();render();scrollTo(0,0);
   CT=setInterval(tick,100);
@@ -789,7 +879,13 @@ document.addEventListener("click",e=>{
     case "flip":if(S.hide!=="none"){shown.has(v)?shown.delete(v):shown.add(v);b.classList.toggle("open")}break;
     case "start":restart();break;
     case "resume":S.view="quiz";render();scrollTo(0,0);break;
-    case "menu":quitChrono();S.view="home";render();break;
+    case "menu":quitChrono();CD=null;S.view="home";render();break;
+    case "cards":startCards();break;
+    case "turn":flipCard();break;
+    case "cardyes":cardAnswer(true);break;
+    case "cardno":cardAnswer(false);break;
+    case "cardsagain":startCards(CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean));break;
+    case "cardsdrill":{const ids=CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean);CD=null;drill(ids);break}
     case "chrono":startChrono();break;
     case "prefs":{const el=$("prefs");el.hidden=!el.hidden;$("setb").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden){renderPrefs();scrollTo(0,0)}break}
     case "theme":S.theme=v;applyTheme();renderPrefs();save();break;
@@ -811,11 +907,29 @@ document.addEventListener("submit",e=>{
   const raw=$("ti").value.trim();if(!raw)return;
   answer(resolve(q,raw),raw);
 });
+const arrows=["ArrowRight","ArrowDown","ArrowLeft","ArrowUp"];
+function moveOpt(e){
+  const ops=[...$("quiz").querySelectorAll(".opt:not(:disabled)")];if(!ops.length)return false;
+  e.preventDefault();const i=ops.indexOf(document.activeElement),d=e.key==="ArrowRight"||e.key==="ArrowDown"?1:-1;
+  ops[i<0?(d>0?0:ops.length-1):(i+d+ops.length)%ops.length].focus();return true;
+}
 document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(CD){
+    if(e.key==="Escape"){CD=null;S.view="home";render();return}
+    if(CD.done){if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}return}
+    if((e.key===" "||e.key==="Enter")&&e.target.tagName==="BUTTON")return;
+    if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!CD.flipped)flipCard();return}
+    if(CD.flipped&&(e.key==="ArrowRight"||e.key==="2")){e.preventDefault();cardAnswer(true);return}
+    if(CD.flipped&&(e.key==="ArrowLeft"||e.key==="1")){e.preventDefault();cardAnswer(false);return}
+    if(!CD.flipped&&arrows.includes(e.key)){e.preventDefault();flipCard()}
+    return;
+  }
   if(CH){
     if(e.key==="Escape"){quitChrono();S.view="home";render();return}
     if(e.target.id==="ci")return;
     if(CH.done){if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}return}
+    if(arrows.includes(e.key)&&!CH.q.t){moveOpt(e);return}
     const n="1234".indexOf(e.key);if(n>=0&&!CH.q.t&&CH.q.opts[n])chronoAnswer(CH.q.opts[n]);
     return;
   }
@@ -826,6 +940,10 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){
     if(R.done){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}else if(R.ans[R.i])next();
     return;
+  }
+  if(arrows.includes(e.key)&&!R.done){
+    if(R.ans[R.i]){if(e.key==="ArrowRight"){e.preventDefault();next()}return}
+    if(!typed(R.qs[R.i]))moveOpt(e);return;
   }
   const n="1234".indexOf(e.key);
   if(n>=0&&!R.done&&!R.ans[R.i]){const q=R.qs[R.i];if(q.opts[n]&&!typed(q))answer(q.opts[n])}
