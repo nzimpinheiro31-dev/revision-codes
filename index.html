@@ -196,13 +196,44 @@ h2{letter-spacing:-.01em}
 .errs li{border-radius:14px}
 .disc{opacity:.85}
 @media(max-width:560px){
-#home .go{position:sticky;bottom:10px;z-index:3;margin:20px -6px 0;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(10,60,90,.18)}
-#home .go .btn.big{min-height:52px;flex:1 1 140px;font-size:17px}
+#home #go{position:sticky;bottom:10px;z-index:3;margin:20px -6px 0;padding:8px;border-radius:20px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(10,60,90,.18)}
+#home #go .btn.big{min-height:52px;flex:1 1 140px;font-size:17px}
 .deck[aria-pressed=true]::after{top:8px;right:8px;width:20px;height:20px;font-size:11px}
 .seg{padding:4px}
 }
+/* v3 */
+.decks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.deck.wide{grid-column:1/-1;background:linear-gradient(120deg,light-dark(#f2fbfe,#11222d),var(--card))}
+.deck.wide .sign{background:linear-gradient(135deg,var(--sky),var(--teal));color:#fff}
+.go2{margin-top:12px}
+.btn.chr{background:var(--card);color:var(--ink);border:2px solid var(--teal);box-shadow:none;justify-content:flex-start;text-align:left;gap:14px}
+.btn.chr .ic{font-size:26px;line-height:1}
+.btn.chr small{display:block;font-weight:500;font-size:14px;color:var(--mut)}
+.how{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.tile{background:var(--soft);border:2px solid transparent;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile.on{border-color:var(--teal)}
+.tile b{font-size:15px}
+.tile .pct{font:700 34px/1.1 var(--cond);color:var(--mut)}
+.tile .pct.g{color:var(--ok)}.tile .pct.m{color:#d98a1c}.tile .pct.b{color:var(--bad)}
+.tile span{font-size:13px;color:var(--mut)}
+.lead.small{font-size:14px;margin-top:10px}
+.errs.hard{margin-bottom:0}
+.errs.hard li{background:var(--soft);border:1px solid var(--line)}
+.rate{display:block;font-weight:500;font-size:12px;color:var(--bad);margin-top:2px}
+.top .score{font:700 22px/1 var(--cond);color:var(--ok);background:var(--okbg);padding:8px 12px;border-radius:12px;min-width:64px;text-align:center}
+.bar.chrono b{transition:width .12s linear}
+#ct{font-variant-numeric:tabular-nums;font-size:16px;color:var(--ink)}
+#ct.low{color:var(--bad)}
+.cfb{min-height:28px;margin-top:16px;text-align:center;font-weight:600;font-size:15px}
+.cfb .cok{color:var(--ok)}.cfb .cbad{color:var(--bad)}.cfb .cbad b{color:var(--ink)}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .pct{font-size:28px}.deck.wide{grid-template-columns:auto minmax(0,1fr)}.deck.wide .sign{grid-row:span 2}.btn.chr{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
 <div id="gate" hidden><form id="gf"><span class="sign" style="font-size:30px;padding:10px 14px" aria-hidden="true">✈</span><h2 style="margin-top:14px">Quiz codes aéroports</h2><p class="lead">Entre le mot de passe pour accéder au quiz.</p><input id="gp" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe"><p class="err" id="ge" aria-live="polite"></p><button class="btn big" style="width:100%">Entrer</button></form></div>
@@ -231,16 +262,24 @@ document.getElementById("gf").addEventListener("submit",e=>{e.preventDefault();e
       <h3>Nombre de questions</h3>
       <div class="seg" id="seg-len"></div>
       <div class="go" id="go"></div>
+      <div class="go go2" id="go2"></div>
     </section>
+    <section class="card" id="inst" hidden>
+      <h2>Installer sur l'écran d'accueil</h2>
+      <p class="lead" id="inst-t"></p>
+      <div class="go"><button class="btn big" id="inst-b" data-act="inst" hidden>Installer</button><button class="btn big alt" data-act="noinst">Plus tard</button></div>
+    </section>
+    <section class="card" id="stats"></section>
     <section class="card">
       <h2>Comment ça marche</h2>
       <ol class="how">
         <li><b>Réponds</b>La correction s'affiche tout de suite, avec la bonne réponse.</li>
         <li><b>Une faute ?</b>La série repart à 0. Retravaille tes erreurs, elles reviennent au quiz suivant.</li>
+        <li><b>Révision intelligente</b>Les codes que tu rates souvent reviennent plus souvent, ceux que tu connais un peu moins.</li>
         <li><b>3 quiz parfaits</b>Trois quiz sans faute d'affilée et la liste est maîtrisée.</li>
       </ol>
     </section>
-    <section class="card">
+    <section class="card" id="listcard">
       <div class="lh"><div><h2 id="lt">La liste</h2><p class="lead" id="mast"></p></div><input id="q" type="search" placeholder="Ville, pays ou code" aria-label="Chercher dans la liste"></div>
       <div class="seg" id="seg-hide"></div>
       <div class="grid" id="grid"></div>
@@ -321,18 +360,18 @@ function flagSvg(name){const f=FLAGS[name];if(!f)return "";return FC[name]||(FC[
 function flagsFor(txt){if(!txt)return "";const names=Object.keys(FLAGS).filter(n=>txt.includes(n)).sort((a,b)=>txt.indexOf(a)-txt.indexOf(b));return names.map(flagSvg).join("")}
 const NOTES={ARN:"Stockholm-Arlanda",MAH:"Mahón, la ville de l'aéroport de Minorque",TFS:"Tenerife Sur",FCO:"Fiumicino",BGY:"BerGamo",MXP:"Malpensa",LIN:"LINate",LCY:"London CitY",LHR:"London HeathRow",STN:"STaNsted",AGP:"Malaga, à ne pas confondre avec AGA = Agadir",AGA:"Agadir, à ne pas confondre avec AGP = Malaga",BIA:"BastIA, à ne pas confondre avec BIQ = Biarritz",BIQ:"BIarritz, à ne pas confondre avec BIA = Bastia",HER:"HERaklion, à ne pas confondre avec HEL = Helsinki",HEL:"HELsinki, à ne pas confondre avec HER = Heraklion",MAD:"MADrid ; MAH = Minorque, MAN = Manchester"};
 const PAYS={AGA:"Maroc",ALC:"Espagne",AMS:"Pays-Bas",ACE:"Espagne, Canaries",BCN:"Espagne",BIA:"France, Corse",BIQ:"France",BOD:"France",CLY:"France, Corse",CTA:"Italie, Sicile",CFU:"Grèce",DUB:"Irlande",EDI:"Royaume-Uni, Écosse",FUE:"Espagne, Canaries",GVA:"Suisse",HAM:"Allemagne",HEL:"Finlande",HRG:"Égypte",IST:"Turquie",SUF:"Italie, Calabre",LCY:"Royaume-Uni",LHR:"Royaume-Uni",STN:"Royaume-Uni",RAK:"Maroc",AGP:"Espagne",MAN:"Royaume-Uni",MAH:"Espagne, Baléares",MUC:"Allemagne",NCE:"France",PMO:"Italie, Sicile",CDG:"France",PRG:"Tchéquie",RMI:"Italie",SID:"Cap-Vert",ARN:"Suède",TUN:"Tunisie",VCE:"Italie",WAW:"Pologne",AJA:"France, Corse",LEI:"Espagne",AYT:"Turquie",ATH:"Grèce",BRI:"Italie",BER:"Allemagne",BVC:"Cap-Vert",BDS:"Italie",CAG:"Italie, Sardaigne",CPH:"Danemark",DJE:"Tunisie",DBV:"Croatie",NBE:"Tunisie",FAO:"Portugal",FRA:"Allemagne",FNC:"Portugal, Madère",HER:"Grèce, Crète",IBZ:"Espagne, Baléares",XRY:"Espagne",LPA:"Espagne, Canaries",LIS:"Portugal",MAD:"Espagne",MLA:"Malte",BGY:"Italie",MXP:"Italie",LIN:"Italie",MRS:"France",NAP:"Italie",OLB:"Italie, Sardaigne",PMI:"Espagne, Baléares",OPO:"Portugal",RHO:"Grèce",FCO:"Italie",TFS:"Espagne, Canaries",VAR:"Bulgarie",VIE:"Autriche",ZRH:"Suisse",ZAD:"Croatie"};
-const pays=it=>(S.deck==="apt"?PAYS[it.c]:S.deck==="cie"?PAYS_CIE[it.c]:"")||"";
+const pays=it=>(it.k==="apt"?PAYS[it.c]:it.k==="cie"?PAYS_CIE[it.c]:"")||"";
 const lab=it=>esc(it.n)+(pays(it)?` <em class="pays">${flagsFor(pays(it))}${esc(pays(it))}</em>`:"");
 const txt=it=>esc(it.n)+(pays(it)?` <span style="white-space:nowrap">(${flagsFor(pays(it))}${esc(pays(it))})</span>`:"");
 const ALIAS={AGA:"agadir",ALC:"alicante",AMS:"amsterdam",ACE:"arrecife|lanzarote|arrecife lanzarote",BCN:"barcelona|barcelone",BIA:"bastia",BIQ:"biarritz",BOD:"bordeaux",CLY:"calvi",CTA:"catania|catane",CFU:"corfu|corfou",DUB:"dublin",EDI:"edimbourg|edinburgh",FUE:"fuerteventura",GVA:"geneva|geneve",HAM:"hamburg|hambourg",HEL:"helsinki",HRG:"hurghada",IST:"istanbul",SUF:"lamezia terme|lamezia",LCY:"london city|londres city|city",LHR:"london heathrow|londres heathrow|heathrow",STN:"london stansted|londres stansted|stansted",RAK:"marrakesch|marrakech|marrakesh",AGP:"malaga",MAN:"manchester",MAH:"minorqua|minorque|menorca|mahon",MUC:"munich|munchen",NCE:"nice",PMO:"palermo|palerme",CDG:"paris cdg|paris|cdg|charles de gaulle|paris charles de gaulle",PRG:"prague|praha",RMI:"rimini",SID:"sal|ile de sal",ARN:"stockholm|stockholm arlanda|arlanda",TUN:"tunis",VCE:"venice|venise|venezia",WAW:"warsaw|varsovie",AJA:"ajaccio",LEI:"almeria",AYT:"antalya",ATH:"athens|athenes",BRI:"bari",BER:"berlin",BVC:"boa vista",BDS:"brindisi",CAG:"cagliari",CPH:"copenhagen|copenhague",DJE:"djerba",DBV:"dubrovnik",NBE:"enfidha",FAO:"faro",FRA:"francfort|frankfurt",FNC:"funchal|madere",HER:"heraklion|iraklion",IBZ:"ibiza",XRY:"jerez de la frontera|jerez",LPA:"las palmas|gran canaria",LIS:"lisbon|lisbonne",MAD:"madrid",MLA:"malta|malte",BGY:"milan bergamo|bergamo|bergame",MXP:"milan malpensa|malpensa",LIN:"milan linate|linate",MRS:"marseille",NAP:"naples|napoli",OLB:"olbia",PMI:"palma de mallorca|palma|mallorca|majorque|palma de majorque",OPO:"porto",RHO:"rhodos|rhodes",FCO:"rome fiumicino|rome|roma|fiumicino",TFS:"teneriffe|tenerife|tenerife sud|tenerife sur",VAR:"varna",VIE:"vienna|vienne|wien",ZRH:"zurich",ZAD:"zadar",
 A3:"aegean",AY:"finnair",BA:"british airways|british",CZ:"china southern",EN:"air dolomiti|dolomiti",FR:"ryanair",IV:"gp aviation|gp",KL:"klm",LG:"luxair",LH:"lufthansa",LO:"lot",LX:"swiss",SK:"sas",TP:"tap air portugal|tap|tap portugal",TK:"turkish airlines|turkish",EC:"easyjet|easy jet",V7:"volotea",EY:"etihad",UA:"united|united airlines"};
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^(l )?aeroport (de |d )?/,"").replace(/[^a-z0-9]+/g," ").trim().replace(/^(l )?aeroport (de |d )?/,"");
 function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-function matchName(raw){
+function matchName(raw,k){
   const v=norm(raw);if(!v)return null;
   let best=null,bd=99,tie=false;
-  for(const it of D().items)for(const al of (((S.deck==="abr"?ALIAS_ABR:S.deck==="alp"?ALIAS_ALP:ALIAS)[it.c])||norm(it.n)).split("|")){
-    const d=lev(v,al),tol=Math.max(al.length>=8?2:al.length>=5?1:0,S.deck==="abr"?Math.floor(al.length*.12):0);
+  for(const it of DECKS[k].items)for(const al of (((k==="abr"?ALIAS_ABR:k==="alp"?ALIAS_ALP:ALIAS)[it.c])||norm(it.n)).split("|")){
+    const d=lev(v,al),tol=Math.max(al.length>=8?2:al.length>=5?1:0,k==="abr"?Math.floor(al.length*.12):0);
     if(d>tol)continue;
     if(d<bd){bd=d;best=it.c;tie=false}else if(d===bd&&best!==it.c)tie=true;
   }
@@ -340,12 +379,18 @@ function matchName(raw){
 }
 const typed=q=>q.t!==undefined?q.t:(S.mode==="type"&&q.dir==="n2c");
 const DECKS={
-  apt:{title:"Codes aéroports",what:"code",place:"ville",items:AIR.map(([n,c])=>({n,c}))},
-  cie:{title:"Codes compagnies",what:"code",place:"compagnie",items:CIE.map(([n,c])=>({n,c}))},
-  abr:{title:"4 letter codes",what:"code",place:"signification",items:ABR.map(([c,n])=>({n,c}))},
-  alp:{title:"Alphabet phonétique",what:"lettre",place:"mot",items:ALP.map(n=>({n,c:n[0]}))}
+  apt:{title:"Codes aéroports",what:"code",place:"ville",items:AIR.map(([n,c])=>({n,c,k:"apt"}))},
+  cie:{title:"Codes compagnies",what:"code",place:"compagnie",items:CIE.map(([n,c])=>({n,c,k:"cie"}))},
+  abr:{title:"4 letter codes",what:"code",place:"signification",items:ABR.map(([c,n])=>({n,c,k:"abr"}))},
+  alp:{title:"Alphabet phonétique",what:"lettre",place:"mot",items:ALP.map(n=>({n,c:n[0],k:"alp"}))}
 };
+const ORDER=["apt","cie","abr","alp","mix"],REAL=["apt","cie","abr","alp"];
+const ALL=[].concat(...REAL.map(k=>DECKS[k].items));
+const IT={};for(const i of ALL)IT[i.k+"|"+i.c]=i;
+const pool=k=>k==="mix"?ALL:DECKS[k].items;
+const idOf=(i,k)=>k==="mix"?i.k+"|"+i.c:i.c;
 const META={
+  mix:{name:"Tout mélangé",sample:"MIX",sub:"Les 4 listes mélangées",unit:"codes des 4 listes",P:"Nom",lens:[20,40,60],def:20},
   apt:{name:"Aéroports",sample:"CDG",sub:"76 aéroports, codes à 3 lettres",unit:"codes à 3 lettres",P:"Ville",qc:"Quel aéroport a ce code ?",ph:"Nom de l'aéroport",hide:"villes",list:"Réviser les 76 aéroports",max:3,cph:"ABC",lens:[10,20,40],def:20,search:"Ville, pays ou code"},
   cie:{name:"Compagnies",sample:"LG",sub:"19 compagnies, codes à 2 lettres",unit:"codes à 2 lettres",P:"Compagnie",qc:"Quelle compagnie a ce code ?",ph:"Nom de la compagnie",hide:"noms",list:"Réviser les 19 compagnies",max:2,cph:"AB",lens:[5,10,15],def:10,search:"Compagnie ou code"},
   abr:{name:"4 letter codes",sample:"PAX",sub:"95 abréviations et codes repas",unit:"abréviations",P:"Signification",qc:"Que signifie ce code ?",ph:"Signification (en anglais)",hide:"significations",list:"Réviser les 95 abréviations",max:6,cph:"CODE",lens:[10,20,40],def:20,search:"Code ou signification"},
@@ -357,14 +402,13 @@ const KEY="quiz-codes-v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const rnd=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({deck:"apt",len:20,dir:"mix",mode:"qcm",stats:{apt:{},cie:{},abr:{},alp:{}},streak:{apt:0,cie:0,abr:0,alp:0},missed:{apt:[],cie:[],abr:[],alp:[]},run:{apt:null,cie:null,abr:null,alp:null},view:"home",hide:"none"});
+const fresh=()=>({deck:"apt",len:20,dir:"mix",mode:"qcm",stats:{apt:{},cie:{},abr:{},alp:{}},streak:{apt:0,cie:0,abr:0,alp:0,mix:0},missed:{apt:[],cie:[],abr:[],alp:[],mix:[]},run:{apt:null,cie:null,abr:null,alp:null,mix:null},best:{},view:"home",hide:"none"});
 let S;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadLocal(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.stats)return Object.assign(fresh(),x)}catch(e){}return null}
 
-const D=()=>DECKS[S.deck];
-const byCode=c=>D().items.find(i=>i.c===c);
-const st=c=>S.stats[S.deck][c]||(S.stats[S.deck][c]={b:0,s:0,w:0});
+const byCode=(c,k)=>IT[k+"|"+c];
+const st=(c,k)=>S.stats[k][c]||(S.stats[k][c]={b:0,s:0,w:0});
 
 function sim(a,b){
   let s=0;const x=a.c,y=b.c;
@@ -375,27 +419,28 @@ function sim(a,b){
   return s+Math.random()*2.2;
 }
 function distract(item){
-  return D().items.filter(i=>i!==item).map(i=>[sim(item,i),i]).sort((p,q)=>q[0]-p[0]).slice(0,3).map(p=>p[1].c);
+  return DECKS[item.k].items.filter(i=>i!==item).map(i=>[sim(item,i),i]).sort((p,q)=>q[0]-p[0]).slice(0,3).map(p=>p[1].c);
 }
-function weight(c){
-  const t=st(c);
+function weight(c,k){
+  const t=st(c,k);
   if(t.s===0)return 3;
-  return [6,3.5,2,1,.6][Math.min(t.b,4)];
+  return [6,3.5,2,1,.6][Math.min(t.b,4)]*(1+2.5*t.w/t.s);
+}
+const wOf=(i,k)=>weight(i.c,i.k)*(k==="mix"?20/DECKS[i.k].items.length:1);
+function wpick(list,k){let tot=list.reduce((a,i)=>a+wOf(i,k),0),r=Math.random()*tot;for(const i of list){r-=wOf(i,k);if(r<=0)return i}return list[list.length-1]}
+function makeQ(it){
+  const dir=it.k==="alp"?"c2n":S.dir==="mix"?(Math.random()<.5?"n2c":"c2n"):S.dir;
+  return {k:it.k,c:it.c,dir,t:it.k==="alp"||S.mode==="type",opts:rnd([it.c,...distract(it)])};
 }
 function build(only){
-  const items=D().items,L=curLen(),n=only?only.length:L&&L<items.length?L:items.length;
-  const chosen=only?only.slice():[];const left=new Set(items.map(i=>i.c));
-  for(const c of rnd(S.missed[S.deck]||[]))if(left.has(c)&&chosen.length<n){chosen.push(c);left.delete(c)}
-  while(chosen.length<n){
-    const pool=[...left];let tot=pool.reduce((a,c)=>a+weight(c),0),r=Math.random()*tot,pick=pool[pool.length-1];
-    for(const c of pool){r-=weight(c);if(r<=0){pick=c;break}}
-    chosen.push(pick);left.delete(pick);
-  }
-  const qs=rnd(chosen).map(c=>{
-    const dir=S.deck==="alp"?"c2n":S.dir==="mix"?(Math.random()<.5?"n2c":"c2n"):S.dir;
-    return {c,dir,t:S.deck==="alp"||S.mode==="type",opts:rnd([c,...distract(byCode(c))])};
-  });
-  return {qs,i:0,ans:[],done:false,drill:!!only};
+  const k=S.deck,items=pool(k),L=curLen();
+  const left=new Map(items.map(i=>[idOf(i,k),i]));const chosen=[];
+  const take=id=>{if(left.has(id)){chosen.push(left.get(id));left.delete(id)}};
+  let n;
+  if(only){only.forEach(take);n=chosen.length}
+  else{n=L&&L<items.length?L:items.length;for(const id of rnd(S.missed[k]||[]))if(chosen.length<n)take(id)}
+  while(chosen.length<n&&left.size){const it=wpick([...left.values()],k);chosen.push(it);left.delete(idOf(it,k))}
+  return {qs:rnd(chosen).map(makeQ),i:0,ans:[],done:false,drill:!!only};
 }
 const run=()=>S.run[S.deck];
 
@@ -410,11 +455,12 @@ function dots(){
 }
 const seg=(id,opts,val,act)=>{$(id).innerHTML=opts.map(([v,l,s])=>`<button data-act="${act}" data-v="${v}" aria-pressed="${String(v)===String(val)}">${l}${s?`<small>${s}</small>`:""}</button>`).join("")};
 const ongoing=()=>{const R=run();return R&&!R.done&&R.ans.length>0?R:null};
-const mastered=k=>DECKS[k].items.filter(i=>(S.stats[k][i.c]||{}).b>=2).length;
+const mastered=k=>k==="mix"?REAL.reduce((a,x)=>a+mastered(x),0):DECKS[k].items.filter(i=>(S.stats[k][i.c]||{}).b>=2).length;
 
 function render(){
   dots();
   $("sub").textContent=META[S.deck].sub;
+  if(CH){$("home").hidden=true;$("play").hidden=false;document.body.classList.add("playing");renderChrono();save();return}
   const play=S.view==="quiz"&&run();
   $("home").hidden=!!play;$("play").hidden=!play;document.body.classList.toggle("playing",!!play);
   if(play)renderPlay();else renderHome();
@@ -422,33 +468,38 @@ function render(){
 }
 
 function renderHome(){
-  $("decks").innerHTML=Object.entries(DECKS).map(([k,d])=>{
-    const m=mastered(k),n=d.items.length;
-    return `<button class="deck" data-act="deck" data-v="${k}" aria-pressed="${S.deck===k}"><span class="sign">${META[k].sample}</span><b>${META[k].name}</b><span>${n} ${META[k].unit} · ${m} maîtrisés${S.streak[k]?` · série ${Math.min(S.streak[k],3)}/3`:""}</span><div class="prog"><b style="width:${m/n*100}%"></b></div></button>`;
+  $("decks").innerHTML=ORDER.map(k=>{
+    const m=mastered(k),n=pool(k).length;
+    return `<button class="deck${k==="mix"?" wide":""}" data-act="deck" data-v="${k}" aria-pressed="${S.deck===k}"><span class="sign">${META[k].sample}</span><b>${META[k].name}</b><span>${n} ${META[k].unit} · ${m} maîtrisés${S.streak[k]?` · série ${Math.min(S.streak[k],3)}/3`:""}</span><div class="prog"><b style="width:${m/n*100}%"></b></div></button>`;
   }).join("");
   const P=META[S.deck].P;
   seg("seg-mode",[["qcm","Choix multiple","4 propositions"],["type","Écrire la réponse","le plus efficace"]],S.mode,"mode");
   const W=S.deck==="alp"?"Lettre":"Code";
   $("h-dir").hidden=$("seg-dir").hidden=$("h-mode").hidden=$("seg-mode").hidden=S.deck==="alp";
   seg("seg-dir",[["mix","Les deux mélangés"],["n2c",`${P} → ${W.toLowerCase()}`],["c2n",`${W} → ${P.toLowerCase()}`]],S.dir,"dir");
-  seg("seg-len",[...META[S.deck].lens.map(x=>[String(x),String(x)]),["0",`Toute la liste (${D().items.length})`]],curLen(),"len");
+  seg("seg-len",[...META[S.deck].lens.map(x=>[String(x),String(x)]),["0",`Toute la liste (${pool(S.deck).length})`]],curLen(),"len");
   const R=ongoing(),miss=(S.missed[S.deck]||[]).length;
   let g="";
   if(R)g+=`<button class="btn big" data-act="resume">Reprendre le quiz (question ${R.i+1} sur ${R.qs.length})</button>`;
   g+=`<button class="btn big${R?" alt":""}" data-act="start">${R?"Nouveau quiz":"Commencer le quiz"}</button>`;
   if(miss&&!R)g+=`<button class="btn big warn" data-act="drillmissed">Retravailler mes ${miss} erreur${miss>1?"s":""}</button>`;
   $("go").innerHTML=g;
+  const best=S.best[S.deck]||0;
+  $("go2").innerHTML=`<button class="btn big chr" data-act="chrono"><span class="ic" aria-hidden="true">⏱</span><span>Mode chrono 60 s<small>${best?`Ton record : ${best} bonne${best>1?"s":""} réponse${best>1?"s":""}`:"Un maximum de bonnes réponses en 1 minute"}</small></span></button>`;
+  renderStats();renderInst();
+  $("listcard").hidden=S.deck==="mix";
   renderList();
 }
 
 function renderList(){
-  const f=norm($("q").value),items=D().items;
+  if(S.deck==="mix")return;
+  const f=norm($("q").value),items=DECKS[S.deck].items;
   $("lt").textContent=META[S.deck].list;$("q").placeholder=META[S.deck].search;
   $("mast").textContent=`${mastered(S.deck)} sur ${items.length} maîtrisés. Cache les codes ou les noms pour t'entraîner, puis touche une carte pour la retourner.`;
   seg("seg-hide",[["none","Tout voir"],["code","Cacher les codes"],["name",`Cacher les ${META[S.deck].hide}`]],S.hide,"hide");
   $("grid").className="grid"+(S.hide==="code"?" hc":S.hide==="name"?" hn":"");
   $("grid").innerHTML=items.filter(i=>!f||norm(i.n).includes(f)||norm(pays(i)).includes(f)||i.c.toLowerCase().includes(f)).map(i=>{
-    const t=st(i.c);let lv="";for(let x=1;x<=4;x++)lv+=`<i class="${t.b>=x?"f":""}"></i>`;
+    const t=st(i.c,i.k);let lv="";for(let x=1;x<=4;x++)lv+=`<i class="${t.b>=x?"f":""}"></i>`;
     return `<button class="it${shown.has(i.c)?" open":""}" data-act="flip" data-v="${esc(i.c)}"><span class="mini">${esc(i.c)}</span><span class="nm">${lab(i)}</span><span class="lv${t.s&&!t.b?" w":""}" title="Niveau ${t.b} sur 4">${lv}</span></button>`;
   }).join("")||`<p class="lead">Aucun résultat.</p>`;
 }
@@ -456,30 +507,28 @@ function renderList(){
 function renderPlay(){
   const R=run();
   if(R.done)return renderResult(R);
-  const q=R.qs[R.i],it=byCode(q.c),a=R.ans[R.i],tot=R.qs.length;
+  const q=R.qs[R.i],K=q.k,M=META[K],it=byCode(q.c,K),a=R.ans[R.i],tot=R.qs.length;
   const errs=R.ans.filter(x=>x&&!x.ok).length;
-  const head=q.dir==="n2c"
-    ?`<small>${META[S.deck].qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${esc(it.n)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}`
-    :`<small>${META[S.deck].qc}</small><span class="sign">${esc(it.c)}</span>`;
+  const head=qHead(q,it);
   let body,tip="";
   if(typed(q)){
     const nm=q.dir==="c2n";
-    body=`<form class="type${nm?" nm":""}${a?(a.ok?" okk":" bad"):""}${a&&fx==="bad"?" shake":""}" id="tf"><input id="ti" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="done" ${nm?`placeholder="${META[S.deck].ph}"`:`placeholder="${META[S.deck].cph}" maxlength="${META[S.deck].max}"`} aria-label="${nm?"Nom":"Code"}" ${a?"disabled":""} value="${a?esc(a.raw??a.pick):""}">${a?"":`<button class="btn">Valider</button>`}</form>`;
-    if(!a)tip=`<p class="tip">${nm?"Majuscules, accents et petites fautes de frappe ne comptent pas.":(S.deck==="alp"?"Tape la lettre puis Entrée.":"Tape le code puis Entrée.")}</p>`;
+    body=`<form class="type${nm?" nm":""}${a?(a.ok?" okk":" bad"):""}${a&&fx==="bad"?" shake":""}" id="tf"><input id="ti" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="done" ${nm?`placeholder="${M.ph}"`:`placeholder="${M.cph}" maxlength="${M.max}"`} aria-label="${nm?"Nom":"Code"}" ${a?"disabled":""} value="${a?esc(a.raw??a.pick):""}">${a?"":`<button class="btn">Valider</button>`}</form>`;
+    if(!a)tip=`<p class="tip">${nm?"Majuscules, accents et petites fautes de frappe ne comptent pas.":(K==="alp"?"Tape la lettre puis Entrée.":"Tape le code puis Entrée.")}</p>`;
   }else{
     body=`<div class="opts${q.dir==="n2c"?" short":""}">`+q.opts.map((c,k)=>{
-      const o=byCode(c);let cls="opt"+(q.dir==="n2c"?" code":"");
+      const o=byCode(c,K);let cls="opt"+(q.dir==="n2c"?" code":"");
       if(a){if(c===q.c)cls+=" ok"+(fx?" pop":"");else if(c===a.pick)cls+=" bad"+(fx==="bad"?" shake":"");else cls+=" dim"}
       return `<button class="${cls}" data-c="${esc(c)}" ${a?"disabled":""}><span class="k">${k+1}</span>${q.dir==="n2c"?esc(o.c):`<span>${lab(o)}</span>`}</button>`;
     }).join("")+`</div>`;
   }
   let fb="";
   if(a){
-    const note=NOTES[it.c]&&S.deck==="apt"?`<span class="note">Astuce : ${esc(NOTES[it.c])}</span>`:"";
+    const note=NOTES[it.c]&&K==="apt"?`<span class="note">Astuce : ${esc(NOTES[it.c])}</span>`:"";
     const nx=`<button class="btn" id="next">${R.i+1<tot?"Suivant":"Voir le résultat"}</button>`;
-    if(a.ok)fb=`<div class="fb good"><p>${S.deck==="alp"?"Juste !":"Bravo !"} ${txt(it)} = ${esc(it.c)}${note}</p>${nx}</div>`;
+    if(a.ok)fb=`<div class="fb good"><p>${K==="alp"?"Juste !":"Bravo !"} ${txt(it)} = ${esc(it.c)}${note}</p>${nx}</div>`;
     else{
-      const p=byCode(a.pick);
+      const p=byCode(a.pick,K);
       const said=a.raw!==undefined?`Tu as écrit « ${esc(a.raw)} »${p?`, ça correspond à ${esc(p.c)} = ${txt(p)}`:""}.`:p?`Tu as choisi ${esc(p.c)}, c'est ${txt(p)}.`:a.pick?`Tu as écrit ${esc(a.pick)}.`:"";
       fb=`<div class="fb wrong"><p><b class="t">Raté.</b> ${txt(it)} = <b>${esc(it.c)}</b><span class="note">${said}</span>${note}</p>${nx}</div>`;
     }
@@ -496,7 +545,7 @@ function renderPlay(){
 
 function answer(pick,raw){
   const R=run();if(R.done||R.ans[R.i])return;
-  const q=R.qs[R.i],ok=pick===q.c,t=st(q.c);
+  const q=R.qs[R.i],ok=pick===q.c,t=st(q.c,q.k);
   t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
   R.ans[R.i]=raw!==undefined?{pick,ok,raw}:{pick,ok};
   fx=ok?"ok":"bad";if(!ok)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
@@ -508,7 +557,7 @@ function next(){
   if(R.i+1<R.qs.length){R.i++}
   else{
     R.done=true;
-    const miss=[...new Set(R.qs.filter((q,k)=>!R.ans[k].ok).map(q=>q.c))];
+    const miss=[...new Set(R.qs.filter((q,k)=>!R.ans[k].ok).map(q=>idOf(q,S.deck)))];
     R.miss=miss;
     if(!R.drill){S.missed[S.deck]=miss;S.streak[S.deck]=miss.length?0:S.streak[S.deck]+1;if(!miss.length&&S.streak[S.deck]===3)confetti()}
   }
@@ -518,7 +567,7 @@ function renderResult(R){
   const tot=R.qs.length,bad=R.qs.map((q,k)=>[q,R.ans[k]]).filter(x=>!x[1].ok),k=S.streak[S.deck],good=tot-bad.length;
   const n=(R.miss||[]).length;
   const ring=`<div class="ring" style="--p:${good/tot*100};--c:${bad.length?"var(--bad)":"var(--ok)"}"><div>${good}/${tot}</div></div>`;
-  const errList=`<ul class="errs">`+bad.map(([q])=>{const it=byCode(q.c);return `<li><span class="mini">${esc(it.c)}</span><span>${lab(it)}</span></li>`}).join("")+`</ul>`;
+  const errList=`<ul class="errs">`+bad.map(([q])=>{const it=byCode(q.c,q.k);return `<li><span class="mini">${esc(it.c)}</span><span>${lab(it)}</span></li>`}).join("")+`</ul>`;
   let h;
   if(R.drill){
     h=bad.length
@@ -538,18 +587,119 @@ function confetti(){
   c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.8}s"></i>`).join("");
   document.body.appendChild(c);setTimeout(()=>c.remove(),3800);
 }
-function restart(){
+function abandon(){
   const R=run();
   if(R&&!R.done&&!R.drill){
-    const miss=R.qs.filter((q,k)=>R.ans[k]&&!R.ans[k].ok).map(q=>q.c);
+    const miss=R.qs.filter((q,k)=>R.ans[k]&&!R.ans[k].ok).map(q=>idOf(q,S.deck));
     if(miss.length){S.streak[S.deck]=0;S.missed[S.deck]=[...new Set([...miss,...(S.missed[S.deck]||[])])]}
   }
-  S.run[S.deck]=build();S.view="quiz";render();scrollTo(0,0);
 }
-function drill(codes){if(codes&&codes.length){S.run[S.deck]=build(codes);S.view="quiz";render();scrollTo(0,0)}}
+function restart(){abandon();S.run[S.deck]=build();S.view="quiz";render();scrollTo(0,0)}
+function drill(codes){if(codes&&codes.length){abandon();S.run[S.deck]=build(codes);S.view="quiz";render();scrollTo(0,0)}}
+
+function qHead(q,it){
+  const M=META[q.k];
+  return q.dir==="n2c"
+    ?`<small>${M.qn||"Quel est le code de"}</small><div class="city${it.n.length>24?" long":""}">${esc(it.n)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}`
+    :`<small>${M.qc}</small><span class="sign">${esc(it.c)}</span>`;
+}
+/* statistiques */
+function deckStats(k){let s=0,w=0;for(const i of DECKS[k].items){const t=S.stats[k][i.c];if(t){s+=t.s;w+=t.w}}return {s,w,pct:s?Math.round((s-w)/s*100):null}}
+function hard(k){
+  const sc=t=>(t.w+1)/(t.s+2);
+  return pool(k).map(i=>[i,S.stats[i.k][i.c]]).filter(([i,t])=>t&&t.w>0).sort((a,b)=>sc(b[1])-sc(a[1])||b[1].w-a[1].w).slice(0,8);
+}
+function renderStats(){
+  const tiles=REAL.map(k=>{
+    const d=deckStats(k),n=DECKS[k].items.length,m=mastered(k),b=S.best[k]||0;
+    const col=d.pct==null?"":d.pct>=85?" g":d.pct>=60?" m":" b";
+    return `<div class="tile${S.deck===k?" on":""}"><b>${META[k].name}</b><div class="pct${col}">${d.pct==null?"–":d.pct+" %"}</div><span>${d.s} réponse${d.s>1?"s":""} · ${m}/${n} maîtrisés</span><span>Record chrono : ${b} · série ${Math.min(S.streak[k],3)}/3</span></div>`;
+  }).join("");
+  const H=hard(S.deck),scope=S.deck==="mix"?"toutes listes":META[S.deck].name;
+  const bm=S.best.mix||0;
+  $("stats").innerHTML=`<h2>Statistiques</h2><p class="lead">Ton taux de réussite sur toutes tes réponses (quiz, révisions et chrono).</p>
+  <div class="tiles">${tiles}</div>${bm?`<p class="lead small">Record chrono en mode tout mélangé : ${bm}</p>`:""}
+  <h3>Tes codes les plus difficiles (${esc(scope)})</h3>`+(H.length
+    ?`<ul class="errs hard">${H.map(([i,t])=>`<li><span class="mini">${esc(i.c)}</span><span>${lab(i)}<small class="rate">raté ${t.w} fois sur ${t.s}</small></span></li>`).join("")}</ul><div class="go"><button class="btn big warn" data-act="hard">Réviser ${H.length>1?`ces ${H.length} codes`:"ce code"}</button></div>`
+    :`<p class="lead">Aucun code raté pour l'instant. Fais quelques quiz et tes points faibles apparaîtront ici.</p>`);
+}
+/* installation */
+let BIP=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e;if(S)renderInst()});
+addEventListener("appinstalled",()=>{BIP=null;if(S)renderInst()});
+function renderInst(){
+  const el=$("inst"),standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+  const ok=!!document.querySelector('link[rel="manifest"]')&&!standalone&&!S.noInst;
+  el.hidden=!ok;if(!ok)return;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  $("inst-t").innerHTML=ios?"Dans Safari, touche le bouton <b>Partager</b> puis <b>Sur l'écran d'accueil</b>. Le quiz s'ouvrira comme une appli, même sans connexion."
+    :BIP?"Ajoute le quiz à ton écran d'accueil. Il s'ouvrira comme une appli, même sans connexion."
+    :"Dans le menu du navigateur, choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>. Le quiz s'ouvrira comme une appli, même sans connexion.";
+  $("inst-b").hidden=!BIP;
+}
+/* chrono */
+const CHRONO=60;let CH=null,CT=null;
+function chronoQ(){
+  const rec=new Set(CH.recent),items=pool(CH.k).filter(i=>!rec.has(i.k+"|"+i.c));
+  const it=wpick(items,CH.k);CH.recent.push(it.k+"|"+it.c);if(CH.recent.length>Math.min(8,pool(CH.k).length-4))CH.recent.shift();
+  return makeQ(it);
+}
+function startChrono(){
+  clearInterval(CT);
+  CH={k:S.deck,end:Date.now()+CHRONO*1000,score:0,n:0,errs:[],recent:[],last:"",done:false};
+  CH.q=chronoQ();render();scrollTo(0,0);
+  CT=setInterval(tick,100);
+}
+function quitChrono(){clearInterval(CT);CT=null;CH=null}
+function tick(){
+  if(!CH||CH.done)return;
+  const left=CH.end-Date.now();if(left<=0)return finishChrono();
+  const t=$("ct"),b=$("cb");if(t){t.textContent=Math.ceil(left/1000)+" s";t.classList.toggle("low",left<10000)}if(b)b.style.width=left/(CHRONO*10)+"%";
+}
+function finishChrono(){
+  clearInterval(CT);CT=null;CH.done=true;
+  const prev=S.best[CH.k]||0;CH.prev=prev;if(CH.score>prev){S.best[CH.k]=CH.score;CH.rec=true}
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  render();
+  if(CH.rec&&prev>0)confetti();
+}
+function chronoAnswer(pick,raw){
+  if(!CH||CH.done)return;
+  if(CH.end-Date.now()<=0)return finishChrono();
+  const q=CH.q,ok=pick===q.c,t=st(q.c,q.k),it=byCode(q.c,q.k);
+  t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
+  CH.n++;if(ok)CH.score++;else{CH.errs.push(q);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+  CH.last=ok?`<span class="cok">✓ ${txt(it)} = ${esc(it.c)}</span>`:`<span class="cbad">✕ ${raw!==undefined?`« ${esc(raw)} » : `:""}${txt(it)} = <b>${esc(it.c)}</b></span>`;
+  CH.q=chronoQ();render();
+}
+function renderChrono(){
+  if(CH.done){
+    const n=CH.n,sc=CH.score,bad=[...new Map(CH.errs.map(q=>[q.k+"|"+q.c,q])).values()];
+    const ring=`<div class="ring" style="--p:${n?sc/n*100:0};--c:var(--teal)"><div>${sc}</div></div>`;
+    const errList=bad.length?`<h3>À retravailler</h3><ul class="errs">`+bad.map(q=>{const it=byCode(q.c,q.k);return `<li><span class="mini">${esc(it.c)}</span><span>${lab(it)}</span></li>`}).join("")+`</ul>`:"";
+    const msg=CH.rec?`<div class="win">${CH.prev?`Nouveau record ! Ton ancien record était ${CH.prev}.`:"Premier record enregistré !"}</div>`:`<p class="lead">Ton record : ${S.best[CH.k]||0}. Encore un essai pour le battre ?</p>`;
+    $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu">← Menu</button><span class="count">Chrono · ${esc(META[CH.k].name)}</span></div><div class="res">${ring}<h2>${sc} bonne${sc>1?"s":""} réponse${sc>1?"s":""} en ${CHRONO} s</h2><p class="lead">${n} réponse${n>1?"s":""} au total, ${n-sc} faute${n-sc>1?"s":""}.</p>${msg}${errList}<div class="go"><button class="btn big" data-act="chrono">Rejouer</button>${bad.length?`<button class="btn big warn" data-act="chronodrill">Retravailler ${bad.length>1?`ces ${bad.length} erreurs`:"cette erreur"}</button>`:""}</div></div>`;
+    const b=$("quiz").querySelector(".res .btn");if(b)b.focus({preventScroll:true});
+    return;
+  }
+  const q=CH.q,K=q.k,M=META[K],it=byCode(q.c,K),left=Math.max(0,CH.end-Date.now());
+  let body;
+  if(q.t){
+    const nm=q.dir==="c2n";
+    body=`<form class="type${nm?" nm":""}" id="cf"><input id="ci" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="next" ${nm?`placeholder="${M.ph}"`:`placeholder="${M.cph}" maxlength="${M.max}"`} aria-label="${nm?"Nom":"Code"}"><button class="btn">OK</button></form>`;
+  }else{
+    body=`<div class="opts${q.dir==="n2c"?" short":""}">`+q.opts.map((c,k)=>{const o=byCode(c,K);return `<button class="opt${q.dir==="n2c"?" code":""}" data-c="${esc(c)}"><span class="k">${k+1}</span>${q.dir==="n2c"?esc(o.c):`<span>${lab(o)}</span>`}</button>`}).join("")+`</div>`;
+  }
+  $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu" aria-label="Retour au menu">← Menu</button><span class="count">⏱ Chrono · ${esc(META[CH.k].name)}</span><span class="score" aria-label="Bonnes réponses">${CH.score} ✓</span></div>
+  <div class="bar chrono"><b id="cb" style="width:${left/(CHRONO*10)}%"></b></div>
+  <div class="meta"><span id="ct" class="${left<10000?"low":""}">${Math.ceil(left/1000)} s</span> · record ${S.best[CH.k]||0}</div>
+  <div class="q">${qHead(q,it)}</div>${body}<div class="cfb" aria-live="polite">${CH.last}</div>
+  <p class="keys">${q.t?"Entrée pour valider":"Touches 1 à 4 pour répondre"} · Échap pour quitter</p>`;
+  if($("ci"))$("ci").focus({preventScroll:true});
+}
 
 document.addEventListener("click",e=>{
-  const o=e.target.closest(".opt");if(o&&!o.disabled)return answer(o.dataset.c);
+  const o=e.target.closest(".opt");if(o&&!o.disabled)return CH?chronoAnswer(o.dataset.c):answer(o.dataset.c);
   if(e.target.id==="next")return next();
   const b=e.target.closest("[data-act]");if(!b)return;
   const v=b.dataset.v;
@@ -562,17 +712,32 @@ document.addEventListener("click",e=>{
     case "flip":if(S.hide!=="none"){shown.has(v)?shown.delete(v):shown.add(v);b.classList.toggle("open")}break;
     case "start":restart();break;
     case "resume":S.view="quiz";render();scrollTo(0,0);break;
-    case "menu":S.view="home";render();break;
+    case "menu":quitChrono();S.view="home";render();break;
+    case "chrono":startChrono();break;
+    case "chronodrill":{const ids=[...new Set(CH.errs.map(q=>idOf(q,CH.k)))];quitChrono();drill(ids);break}
+    case "hard":drill(hard(S.deck).map(([i])=>idOf(i,S.deck)));break;
+    case "noinst":S.noInst=true;render();break;
+    case "inst":if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null;renderInst()})}break;
     case "drill":drill(run().miss);break;
     case "drillmissed":drill(S.missed[S.deck]);break;
   }
 });
+const resolve=(q,raw)=>{if(q.dir==="c2n")return matchName(raw,q.k)||norm(raw);const m=DECKS[q.k].items.find(i=>strip(i.c)===strip(raw));return m?m.c:raw.toUpperCase()};
 document.addEventListener("submit",e=>{
-  e.preventDefault();const R=run(),q=R&&R.qs[R.i];if(!q||R.ans[R.i]||!$("ti"))return;
+  e.preventDefault();
+  if(CH){if(CH.done||!$("ci"))return;const raw=$("ci").value.trim();if(raw)chronoAnswer(resolve(CH.q,raw),raw);return}
+  const R=run(),q=R&&R.qs[R.i];if(!q||R.ans[R.i]||!$("ti"))return;
   const raw=$("ti").value.trim();if(!raw)return;
-  if(q.dir==="c2n")answer(matchName(raw)||norm(raw),raw);else{const m=D().items.find(i=>strip(i.c)===strip(raw));answer(m?m.c:raw.toUpperCase())}
+  answer(resolve(q,raw),raw);
 });
 document.addEventListener("keydown",e=>{
+  if(CH){
+    if(e.key==="Escape"){quitChrono();S.view="home";render();return}
+    if(e.target.id==="ci")return;
+    if(CH.done){if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}return}
+    const n="1234".indexOf(e.key);if(n>=0&&!CH.q.t&&CH.q.opts[n])chronoAnswer(CH.q.opts[n]);
+    return;
+  }
   if(S.view!=="quiz"||$("play").hidden)return;
   if(e.key==="Escape"){S.view="home";render();return}
   const R=run();if(!R)return;
@@ -588,6 +753,7 @@ $("q").addEventListener("input",renderList);
 let armed=false;
 $("reset").addEventListener("click",()=>{
   if(!armed){armed=true;$("reset").textContent="Confirmer : tout remettre à zéro";$("rs").textContent="Efface les niveaux, les erreurs et la série de cette liste.";setTimeout(()=>{armed=false;$("reset").textContent="Remettre ma progression à zéro pour cette liste";$("rs").textContent=""},5000);return}
+  if(S.deck==="mix")return;
   armed=false;S.stats[S.deck]={};S.streak[S.deck]=0;S.missed[S.deck]=[];S.run[S.deck]=null;
   $("reset").textContent="Remettre ma progression à zéro pour cette liste";$("rs").textContent="Progression remise à zéro.";render();
 });
@@ -595,8 +761,10 @@ $("reset").addEventListener("click",()=>{
 function start(d){
   S=loadLocal()||(d&&d.stats?Object.assign(fresh(),d):fresh());
   if(!["none","code","name"].includes(S.hide))S.hide="none";
-  if(!DECKS[S.deck])S.deck="apt";
-  for(const k in DECKS){S.stats[k]||(S.stats[k]={});S.streak[k]??=0;S.missed[k]||(S.missed[k]=[]);if(S.run[k]===undefined)S.run[k]=null}
+  if(!META[S.deck])S.deck="apt";
+  S.best||(S.best={});
+  for(const k of ORDER){if(k!=="mix")S.stats[k]||(S.stats[k]={});S.streak[k]??=0;S.missed[k]||(S.missed[k]=[]);if(S.run[k]===undefined)S.run[k]=null;
+    const R=S.run[k];if(R&&R.qs){if(k!=="mix")R.qs.forEach(q=>{q.k??=k});if(R.qs.some(q=>!IT[q.k+"|"+q.c]))S.run[k]=null}}
   window.claude?.hot?.snapshot?.(()=>S);
   render();
 }
