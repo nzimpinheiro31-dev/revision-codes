@@ -275,6 +275,10 @@ h3{margin:20px 0 8px}
 .fc.yes .face{border-color:var(--ok);background:var(--okbg)}
 .fc.no .face{border-color:var(--bad);background:var(--badbg)}
 .cardbtns{margin-top:0}
+.idkw{display:flex;justify-content:center;margin-top:12px}
+.type input:disabled::placeholder{color:transparent}
+.btn.idk{min-height:44px;font-size:15px;padding:8px 18px;border-style:dashed;color:var(--mut);border-color:var(--mut)}
+.btn.idk:hover{color:var(--ink);border-color:var(--ink)}
 .fcode{font-size:20px;margin-bottom:10px}
 .btn.good{background:var(--ok);color:var(--card)}
 .opt.ok.pop{animation:okglow .6s ease-out}
@@ -581,14 +585,14 @@ function renderPlay(){
   let body,tip="";
   if(typed(q)){
     const nm=q.dir==="c2n";
-    body=`<form class="type${nm?" nm":""}${a?(a.ok?" okk":" bad"):""}${a&&fx==="bad"?" shake":""}" id="tf"><input id="ti" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="done" ${nm?`placeholder="${M.ph}"`:`placeholder="${M.cph}" maxlength="${M.max}"`} aria-label="${nm?"Nom":"Code"}" ${a?"disabled":""} value="${a?esc(a.raw??a.pick):""}">${a?"":`<button class="btn">Valider</button>`}</form>`;
+    body=`<form class="type${nm?" nm":""}${a?(a.ok?" okk":" bad"):""}${a&&fx==="bad"?" shake":""}" id="tf"><input id="ti" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="done" ${nm?`placeholder="${M.ph}"`:`placeholder="${M.cph}" maxlength="${M.max}"`} aria-label="${nm?"Nom":"Code"}" ${a?"disabled":""} value="${a?esc(a.skip?"":a.raw??a.pick??""):""}">${a?"":`<button class="btn">Valider</button>`}</form>${a?"":`<div class="idkw"><button type="button" class="btn alt idk" data-act="idk">Je ne sais pas</button></div>`}`;
     if(!a)tip=`<p class="tip">${nm?"Majuscules, accents et petites fautes de frappe ne comptent pas.":(K==="alp"?"Tape la lettre puis Entrée.":"Tape le code puis Entrée.")}</p>`;
   }else{
     body=`<div class="opts${q.dir==="n2c"?" short":""}">`+q.opts.map((c,k)=>{
       const o=byCode(c,K);let cls="opt"+(q.dir==="n2c"?" code":"");
       if(a){if(c===q.c)cls+=" ok"+(fx?" pop":"");else if(c===a.pick)cls+=" bad"+(fx==="bad"?" shake":"");else cls+=" dim"}
       return `<button class="${cls}" data-c="${esc(c)}" ${a?"disabled":""}><span class="k">${k+1}</span>${q.dir==="n2c"?esc(o.c):`<span>${lab(o)}</span>`}</button>`;
-    }).join("")+`</div>`;
+    }).join("")+`</div>`+(a?"":`<div class="idkw"><button type="button" class="btn alt idk" data-act="idk">Je ne sais pas</button></div>`);
   }
   const qk=S.deck+"|"+(R.drill?"d":"q")+"|"+tot+"|"+R.i+"|"+q.k+q.c,anim=qk!==lastQ;lastQ=qk;
   let fb="";
@@ -599,7 +603,7 @@ function renderPlay(){
     if(a.ok)fb=`<div class="fb good">${big}<p>${K==="alp"?"Juste !":"Bravo !"} ${txt(it)} = ${esc(it.c)}${note}</p>${nx}</div>`;
     else{
       const p=byCode(a.pick,K);
-      const said=a.raw!==undefined?`Tu as écrit « ${esc(a.raw)} »${p?`, ça correspond à ${esc(p.c)} = ${txt(p)}`:""}.`:p?`Tu as choisi ${esc(p.c)}, c'est ${txt(p)}.`:a.pick?`Tu as écrit ${esc(a.pick)}.`:"";
+      const said=a.skip?"Tu as passé cette question.":a.raw!==undefined?`Tu as écrit « ${esc(a.raw)} »${p?`, ça correspond à ${esc(p.c)} = ${txt(p)}`:""}.`:p?`Tu as choisi ${esc(p.c)}, c'est ${txt(p)}.`:a.pick?`Tu as écrit ${esc(a.pick)}.`:"";
       fb=`<div class="fb wrong">${big}<p><b class="t">Raté.</b> ${txt(it)} = <b>${esc(it.c)}</b><span class="note">${said}</span>${note}</p>${nx}</div>`;
     }
   }
@@ -607,17 +611,17 @@ function renderPlay(){
   <div class="bar"><b style="width:${(R.i+(a?1:0))/tot*100}%"></b></div>
   <div class="meta">${errs?`<span class="e">${errs} faute${errs>1?"s":""}</span>${R.drill?"":" · ce quiz ne comptera pas dans la série"}`:R.drill?"":"Aucune faute pour l'instant"}</div>
   <div class="qa${anim?" enter":""}"><div class="q">${head}</div>${body}${tip}</div><div aria-live="polite">${fb}</div>
-  <p class="keys">${typed(q)?"Entrée pour valider puis continuer":"Touches 1 à 4 pour répondre, Entrée pour continuer"} · Échap pour le menu</p>`;
+  <p class="keys">${typed(q)?"Entrée pour valider puis continuer":"Touches 1 à 4 pour répondre, 0 si tu ne sais pas, Entrée pour continuer"} · Échap pour le menu</p>`;
   fx=null;
   if(a){$("next").focus({preventScroll:true});if(!a.ok)$("next").scrollIntoView?.({block:"nearest",behavior:"smooth"})}
   else if($("ti"))$("ti").focus({preventScroll:true});
 }
 
-function answer(pick,raw){
+function answer(pick,raw,skip){
   const R=run();if(R.done||R.ans[R.i])return;
   const q=R.qs[R.i],ok=pick===q.c,t=st(q.c,q.k);
   t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
-  R.ans[R.i]=raw!==undefined?{pick,ok,raw}:{pick,ok};
+  R.ans[R.i]=skip?{pick:null,ok:false,skip:true}:raw!==undefined?{pick,ok,raw}:{pick,ok};
   fx=ok?"ok":"bad";beep(fx);if(!ok)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
   render();
   if(ok){const at=R.i;setTimeout(()=>{if(run()===R&&R.i===at&&!R.done&&S.view==="quiz")next()},800)}
@@ -853,15 +857,15 @@ function renderChrono(){
   let body;
   if(q.t){
     const nm=q.dir==="c2n";
-    body=`<form class="type${nm?" nm":""}" id="cf"><input id="ci" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="next" ${nm?`placeholder="${M.ph}"`:`placeholder="${M.cph}" maxlength="${M.max}"`} aria-label="${nm?"Nom":"Code"}"><button class="btn">OK</button></form>`;
+    body=`<form class="type${nm?" nm":""}" id="cf"><input id="ci" autocomplete="off" autocorrect="off" autocapitalize="${nm?"words":"characters"}" spellcheck="false" enterkeyhint="next" ${nm?`placeholder="${M.ph}"`:`placeholder="${M.cph}" maxlength="${M.max}"`} aria-label="${nm?"Nom":"Code"}"><button class="btn">OK</button></form><div class="idkw"><button type="button" class="btn alt idk" data-act="idk">Je ne sais pas</button></div>`;
   }else{
-    body=`<div class="opts${q.dir==="n2c"?" short":""}">`+q.opts.map((c,k)=>{const o=byCode(c,K);return `<button class="opt${q.dir==="n2c"?" code":""}" data-c="${esc(c)}"><span class="k">${k+1}</span>${q.dir==="n2c"?esc(o.c):`<span>${lab(o)}</span>`}</button>`}).join("")+`</div>`;
+    body=`<div class="opts${q.dir==="n2c"?" short":""}">`+q.opts.map((c,k)=>{const o=byCode(c,K);return `<button class="opt${q.dir==="n2c"?" code":""}" data-c="${esc(c)}"><span class="k">${k+1}</span>${q.dir==="n2c"?esc(o.c):`<span>${lab(o)}</span>`}</button>`}).join("")+`</div><div class="idkw"><button type="button" class="btn alt idk" data-act="idk">Je ne sais pas</button></div>`;
   }
   $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu" aria-label="Retour au menu">← Menu</button><span class="count">⏱ ${esc(META[CH.k].name)}</span><span class="score" aria-label="Bonnes réponses">${CH.score} ✓</span></div>
   <div class="bar chrono"><b id="cb" style="width:${left/(CHRONO*10)}%"></b></div>
   <div class="meta"><span id="ct" class="${left<10000?"low":""}">${Math.ceil(left/1000)} s</span> · record ${S.best[CH.k]||0}</div>
   <div class="qa enter"><div class="q">${qHead(q,it)}</div>${body}</div><div class="cfb" aria-live="polite">${CH.last}</div>
-  <p class="keys">${q.t?"Entrée pour valider":"Touches 1 à 4 pour répondre"} · Échap pour quitter</p>`;
+  <p class="keys">${q.t?"Entrée pour valider":"Touches 1 à 4 pour répondre, 0 si tu ne sais pas"} · Échap pour quitter</p>`;
   if($("ci"))$("ci").focus({preventScroll:true});
 }
 
@@ -887,6 +891,7 @@ document.addEventListener("click",e=>{
     case "cardsagain":startCards(CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean));break;
     case "cardsdrill":{const ids=CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean);CD=null;drill(ids);break}
     case "chrono":startChrono();break;
+    case "idk":if(CH){if(!CH.done)chronoAnswer(null)}else{const R=run();if(R&&!R.done&&!R.ans[R.i])answer(null,undefined,true)}break;
     case "prefs":{const el=$("prefs");el.hidden=!el.hidden;$("setb").setAttribute("aria-expanded",String(!el.hidden));if(!el.hidden){renderPrefs();scrollTo(0,0)}break}
     case "theme":S.theme=v;applyTheme();renderPrefs();save();break;
     case "accent":S.livery=v;applyTheme();renderPrefs();save();break;
@@ -930,6 +935,7 @@ document.addEventListener("keydown",e=>{
     if(e.target.id==="ci")return;
     if(CH.done){if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}return}
     if(arrows.includes(e.key)&&!CH.q.t){moveOpt(e);return}
+    if(e.key==="0"&&!CH.q.t){chronoAnswer(null);return}
     const n="1234".indexOf(e.key);if(n>=0&&!CH.q.t&&CH.q.opts[n])chronoAnswer(CH.q.opts[n]);
     return;
   }
@@ -945,6 +951,7 @@ document.addEventListener("keydown",e=>{
     if(R.ans[R.i]){if(e.key==="ArrowRight"){e.preventDefault();next()}return}
     if(!typed(R.qs[R.i]))moveOpt(e);return;
   }
+  if(e.key==="0"&&!R.done&&!R.ans[R.i]&&!typed(R.qs[R.i])){answer(null,undefined,true);return}
   const n="1234".indexOf(e.key);
   if(n>=0&&!R.done&&!R.ans[R.i]){const q=R.qs[R.i];if(q.opts[n]&&!typed(q))answer(q.opts[n])}
 });
