@@ -293,6 +293,29 @@ h3{margin:20px 0 8px}
 .opt:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-color:var(--ink)}
 .sign,.mini,.flap,.ring div{outline:1px solid light-dark(transparent,#3d444e);outline-offset:-1px}
 @media(max-width:560px){.fc,.fci{min-height:240px}.cardbtns .btn.big{flex:1 1 130px;font-size:16px;padding:10px 12px}}
+/* v9 onglets, revision, voix */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;margin-bottom:18px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 2px 0 var(--line);position:relative}
+.tabs button{min-height:52px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:800 16px/1.1 var(--mono);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px}
+.tabs button svg{width:20px;height:20px;flex:none}
+.tabs button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.tabs button[aria-pressed=true]{background:var(--board);color:var(--amber)}
+.tabs button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.meths{display:grid;gap:10px;margin-top:4px}
+.meths .btn.chr{width:100%}
+.meths .btn.chr small b{font-family:var(--mono);color:var(--ink)}
+.spk{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.spk svg{flex:none}
+.spk.sq{width:48px;min-height:44px;flex:none;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0}
+.spk.sq:hover{border-color:var(--ink)}
+.itw{display:flex;gap:6px;align-items:stretch}.itw .it{flex:1;min-width:0}
+.hn .itw:not(.open) .spk{visibility:hidden}
+.spkw{display:flex;justify-content:center;margin:0 0 12px}
+.lesson{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.lesson li{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.lesson .mini{font-size:19px;min-width:64px;padding:9px 8px}
+.lesson .nm{flex:1;min-width:0;font-weight:600;line-height:1.3;font-size:17px}
+.lesson .note{display:block;color:var(--mut);font-weight:500;font-size:14.5px;margin-top:2px}
+@media(max-width:360px){.tabs button{font-size:14px;letter-spacing:.04em;gap:6px}.lesson .mini{min-width:54px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -321,8 +344,11 @@ document.getElementById("gf").addEventListener("submit",e=>{e.preventDefault();e
     <h3 id="p-theme">Thème</h3><div class="seg" id="seg-theme"></div>
     <h3 id="p-col">Couleur</h3><div class="sw" id="sw"></div>
     <h3 id="p-snd">Sons</h3><div class="seg" id="seg-sound"></div>
+    <h3 id="p-voice">Voix de l'alphabet</h3><div class="seg" id="seg-voice"></div>
   </section>
   <div id="home">
+    <div class="tabs" id="tabs" role="group" aria-label="Section"></div>
+    <div id="tq">
     <section class="card">
       <h2 id="h-intro">Apprends les codes en jouant</h2>
       <p class="lead" id="p-intro">Choisis une liste et lance un quiz. Le but est de réussir 3 quiz sans aucune faute à la suite.</p>
@@ -352,12 +378,24 @@ document.getElementById("gf").addEventListener("submit",e=>{e.preventDefault();e
         <li id="how4"><b>3 quiz parfaits</b>Trois quiz sans faute d'affilée et la liste est maîtrisée.</li>
       </ol>
     </section>
+    </div>
+    <div id="tr" hidden>
+    <section class="card" id="revcard">
+      <h2 id="h-rev">Révise avant de te tester</h2>
+      <p class="lead" id="p-rev">Apprends les codes petit à petit, puis vérifie-les avec les cartes. La révision ne touche pas à ta série de quiz.</p>
+      <h3 id="h-list2">Quelle liste ?</h3>
+      <div class="decks" id="decks2"></div>
+      <h3 id="h-meth">Comment réviser ?</h3>
+      <div class="meths" id="meths"></div>
+    </section>
+    <section class="card" id="weak"></section>
     <section class="card" id="listcard">
       <div class="lh"><div><h2 id="lt">La liste</h2><p class="lead" id="mast"></p></div><input id="q" type="search" placeholder="Ville, pays ou code" aria-label="Chercher dans la liste"></div>
       <div class="seg" id="seg-hide"></div>
       <div class="grid" id="grid"></div>
       <div class="foot"><button class="link" id="reset">Remettre ma progression à zéro pour cette liste</button><span id="rs"></span></div>
     </section>
+    </div>
   </div>
   <div id="play" hidden>
     <section class="card" id="quiz"></section>
@@ -550,6 +588,7 @@ const mastered=k=>k==="mix"?REAL.reduce((a,x)=>a+mastered(x),0):DECKS[k].items.f
 function render(){
   dots();
   $("sub").textContent=MT(S.deck).sub;
+  if(LS){$("home").hidden=true;$("play").hidden=false;document.body.classList.add("playing");renderLesson();save();return}
   if(CD){$("home").hidden=true;$("play").hidden=false;document.body.classList.add("playing");renderCards();save();return}
   if(CH){$("home").hidden=true;$("play").hidden=false;document.body.classList.add("playing");renderChrono();save();return}
   const play=S.view==="quiz"&&run();
@@ -559,7 +598,10 @@ function render(){
 }
 
 function renderHome(){
-  $("decks").innerHTML=ORDER.map(k=>{
+  const rev=S.tab==="rev";
+  $("tabs").innerHTML=`<button type="button" data-act="tab" data-v="quiz" aria-pressed="${!rev}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 3.4 2.5c-.6.2-.9.8-.9 1.4v.6M12 17h.01"/></svg>Quiz</button><button type="button" data-act="tab" data-v="rev" aria-pressed="${rev}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>${L("Révision","Study")}</button>`;
+  $("tq").hidden=rev;$("tr").hidden=!rev;
+  $("decks").innerHTML=$("decks2").innerHTML=ORDER.map(k=>{
     const m=mastered(k),n=pool(k).length;
     return `<button class="deck${k==="mix"?" wide":""}" data-act="deck" data-v="${k}" aria-pressed="${S.deck===k}"><span class="sign">${MT(k).sample}</span><b><span class="di" aria-hidden="true">${ICON[k]}</span>${MT(k).name}</b><span>${n} ${MT(k).unit} · ${m} ${L("maîtrisés","mastered")}${S.streak[k]?` · ${L("série","streak")} ${Math.min(S.streak[k],3)}/3`:""}</span><div class="prog"><b style="width:${m/n*100}%"></b></div></button>`;
   }).join("");
@@ -576,8 +618,10 @@ function renderHome(){
   if(miss&&!R)g+=`<button class="btn big warn" data-act="drillmissed">${L(`Retravailler mes ${miss} erreur${miss>1?"s":""}`,`Practise my ${miss} mistake${miss>1?"s":""}`)}</button>`;
   $("go").innerHTML=g;
   const best=S.best[S.deck]||0;
-  $("go2").innerHTML=`<button class="btn big chr" data-act="chrono"><span class="ic" aria-hidden="true">⏱</span><span>${L("Mode chrono 60 s","60-second challenge")}<small>${best?L(`Ton record : ${best} bonne${best>1?"s":""} réponse${best>1?"s":""}`,`Your record: ${best} correct answer${best>1?"s":""}`):L("Un maximum de bonnes réponses en 1 minute","As many correct answers as possible in 1 minute")}</small></span></button><button class="btn big chr" data-act="cards"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5 4 7l3.2 13.3a2 2 0 0 0 2.4 1.5l6.4-1.6"/></svg></span><span>${L("Mode cartes","Flashcards")}<small>${L("Retourne la carte et dis si tu savais","Flip the card and say if you knew it")}</small></span></button>`;
-  renderStats();renderInst();
+  $("go2").innerHTML=`<button class="btn big chr" data-act="chrono"><span class="ic" aria-hidden="true">⏱</span><span>${L("Mode chrono 60 s","60-second challenge")}<small>${best?L(`Ton record : ${best} bonne${best>1?"s":""} réponse${best>1?"s":""}`,`Your record: ${best} correct answer${best>1?"s":""}`):L("Un maximum de bonnes réponses en 1 minute","As many correct answers as possible in 1 minute")}</small></span></button>`;
+  const nx=pack(S.deck),U=S.deck==="alp"?L("mots","words"):"codes";
+  $("meths").innerHTML=`<button class="btn big chr" data-act="learn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V16c3 2.5 9 2.5 12 0v-5.5M22 8v6"/></svg></span><span>${L("Apprendre par paquets","Learn in small packs")}<small>${L(`${PACK} ${U} à mémoriser, puis un test en cartes. Prochain paquet : `,`${PACK} ${U} to memorise, then a flashcard test. Next pack: `)}<b>${nx.map(i=>esc(i.c)).join(", ")}</b></small></span></button><button class="btn big chr" data-act="cards"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 6.5 4 7l3.2 13.3a2 2 0 0 0 2.4 1.5l6.4-1.6"/></svg></span><span>${L("Cartes mémoire","Flashcards")}<small>${L(`Toute la liste en cartes à retourner (${curLen()||pool(S.deck).length} par paquet). Dis honnêtement si tu savais.`,`The whole list as cards to flip (${curLen()||pool(S.deck).length} per deck). Say honestly if you knew it.`)}</small></span></button>`;
+  renderStats();renderWeak();renderInst();
   $("listcard").hidden=S.deck==="mix";
   renderList();
 }
@@ -591,7 +635,8 @@ function renderList(){
   $("grid").className="grid"+(S.hide==="code"?" hc":S.hide==="name"?" hn":"");
   $("grid").innerHTML=items.filter(i=>!f||norm(i.n).includes(f)||(norm(pays(i)).includes(f)||norm(paysFr(i)).includes(f))||i.c.toLowerCase().includes(f)).map(i=>{
     const t=st(i.c,i.k);let lv="";for(let x=1;x<=4;x++)lv+=`<i class="${t.b>=x?"f":""}"></i>`;
-    return `<button class="it${shown.has(i.c)?" open":""}" data-act="flip" data-v="${esc(i.c)}"><span class="mini">${esc(i.c)}</span><span class="nm">${lab(i)}</span><span class="lv${t.s&&!t.b?" w":""}" title="${L(`Niveau ${t.b} sur 4`,`Level ${t.b} of 4`)}">${lv}</span></button>`;
+    const bt=`<button class="it${shown.has(i.c)?" open":""}" data-act="flip" data-v="${esc(i.c)}"><span class="mini">${esc(i.c)}</span><span class="nm">${lab(i)}</span><span class="lv${t.s&&!t.b?" w":""}" title="${L(`Niveau ${t.b} sur 4`,`Level ${t.b} of 4`)}">${lv}</span></button>`;
+    return i.k==="alp"&&canSpeak()?`<div class="itw${shown.has(i.c)?" open":""}">${bt}${spkBtn(i.c)}</div>`:bt;
   }).join("")||`<p class="lead">${L("Aucun résultat.","No results.")}</p>`;
 }
 
@@ -618,7 +663,8 @@ function renderPlay(){
   if(a){
     const big=pays(it)?`<span class="bigflag" aria-hidden="true">${flagsFor(pays(it))}</span>`:"";
     const nt=K==="apt"?note(it.c):"",noteH=nt?`<span class="note">${L("Astuce","Tip")} : ${esc(nt)}</span>`:"";
-    const nx=`<button class="btn" id="next">${R.i+1<tot?L("Suivant","Next"):L("Voir le résultat","See the result")}</button>`;
+    const sp=K==="alp"?spkBtn(it.c,true):"";
+    const nx=sp+`<button class="btn" id="next">${R.i+1<tot?L("Suivant","Next"):L("Voir le résultat","See the result")}</button>`;
     if(a.ok)fb=`<div class="fb good">${big}<p>${K==="alp"?L("Juste !","Correct!"):L("Bravo !","Well done!")} ${txt(it)} = ${esc(it.c)}${noteH}</p>${nx}</div>`;
     else{
       const p=byCode(a.pick,K);
@@ -630,7 +676,7 @@ function renderPlay(){
   <div class="bar"><b style="width:${(R.i+(a?1:0))/tot*100}%"></b></div>
   <div class="meta">${errs?`<span class="e">${pl(errs,`${errs} faute`,`${errs} fautes`,`${errs} mistake`,`${errs} mistakes`)}</span>${R.drill?"":L(" · ce quiz ne comptera pas dans la série"," · this quiz won't count towards the streak")}`:R.drill?"":L("Aucune faute pour l'instant","No mistakes so far")}</div>
   <div class="qa${anim?" enter":""}"><div class="q">${head}</div>${body}${tip}</div><div aria-live="polite">${fb}</div>
-  <p class="keys">${typed(q)?L("Entrée pour valider puis continuer","Enter to check, then continue"):L("Touches 1 à 4 pour répondre, 0 si tu ne sais pas, Entrée pour continuer","Keys 1 to 4 to answer, 0 if you don't know, Enter to continue")} · ${L("Échap pour le menu","Esc for the menu")}</p>`;
+  <p class="keys">${K==="alp"&&a&&canSpeak()?L("L pour réécouter · ","L to listen again · "):""}${typed(q)?L("Entrée pour valider puis continuer","Enter to check, then continue"):L("Touches 1 à 4 pour répondre, 0 si tu ne sais pas, Entrée pour continuer","Keys 1 to 4 to answer, 0 if you don't know, Enter to continue")} · ${L("Échap pour le menu","Esc for the menu")}</p>`;
   fx=null;
   if(a){$("next").focus({preventScroll:true});if(!a.ok)$("next").scrollIntoView?.({block:"nearest",behavior:"smooth"})}
   else if($("ti"))$("ti").focus({preventScroll:true});
@@ -642,8 +688,9 @@ function answer(pick,raw,skip){
   t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
   R.ans[R.i]=skip?{pick:null,ok:false,skip:true}:raw!==undefined?{pick,ok,raw}:{pick,ok};
   fx=ok?"ok":"bad";beep(fx);if(!ok)try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+  if(q.k==="alp")autoSay(q.c);
   render();
-  if(ok){const at=R.i;setTimeout(()=>{if(run()===R&&R.i===at&&!R.done&&S.view==="quiz")next()},800)}
+  if(ok){const at=R.i;setTimeout(()=>{if(run()===R&&R.i===at&&!R.done&&S.view==="quiz")next()},q.k==="alp"&&autoVoice()?1500:800)}
 }
 function next(){
   const R=run();if(!R.ans[R.i])return;
@@ -718,6 +765,8 @@ function renderPrefs(){
   seg("seg-lang",[["fr","Français"],["en","English"]],S.lang,"lang");
   seg("seg-theme",[["auto",L("Automatique","Automatic"),L("comme l'appareil","like the device")],["light",L("Clair","Light")],["dark",L("Sombre","Dark")]],S.theme,"theme");
   seg("seg-sound",[["1",L("Activés","On")],["0",L("Coupés","Off")]],S.sound?"1":"0","sound");
+  $("p-voice").hidden=$("seg-voice").hidden=!canSpeak();
+  seg("seg-voice",[["1",L("Lecture automatique","Read automatically"),L("après chaque réponse (si les sons sont activés)","after each answer (when sounds are on)")],["0",L("Sur demande","On demand"),L("avec le bouton Écouter","with the Listen button")]],S.voice?"1":"0","voice");
   $("sw").innerHTML=Object.entries(ACC).map(([k,[n,a,b]])=>`<button type="button" data-act="accent" data-v="${k}" aria-pressed="${S.livery===k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${EN()?ACC_EN[k]:n}</button>`).join("");
 }
 function beep(kind){
@@ -744,6 +793,10 @@ const STATIC=[
  [".streak","Quiz sans faute d'affilée","Perfect quizzes in a row","title"],
  ["#streak-t","Sans faute d'affilée","Perfect in a row"],
  ["#setb","Réglages : langue, thème et couleurs","Settings: language, theme and colours","aria-label"],
+ ["#p-voice","Voix de l'alphabet","Alphabet voice"],["#tabs","Section","Section","aria-label"],
+ ["#h-rev","Révise avant de te tester","Study before you test yourself"],
+ ["#p-rev","Apprends les codes petit à petit, puis vérifie-les avec les cartes. La révision ne touche pas à ta série de quiz.","Learn the codes a few at a time, then check them with flashcards. Studying doesn't affect your quiz streak."],
+ ["#h-list2","Quelle liste ?","Which list?"],["#h-meth","Comment réviser ?","How to study?"],
  ["#p-h","Réglages","Settings"],["#p-close","Fermer","Close"],["#p-lang","Langue","Language"],["#p-theme","Thème","Theme"],["#p-col","Couleur","Colour"],["#p-snd","Sons","Sounds"],
  ["#h-intro","Apprends les codes en jouant","Learn the codes by playing"],
  ["#p-intro","Choisis une liste et lance un quiz. Le but est de réussir 3 quiz sans aucune faute à la suite.","Pick a list and start a quiz. The goal is to get 3 quizzes in a row without a single mistake."],
@@ -780,10 +833,13 @@ function renderStats(){
   const H=hard(S.deck),scope=S.deck==="mix"?L("toutes listes","all lists"):MT(S.deck).name;
   const bm=S.best.mix||0;
   $("stats").innerHTML=`<h2>${L("Statistiques","Statistics")}</h2><p class="lead">${L("Ton taux de réussite sur toutes tes réponses (quiz, révisions et chrono).","Your success rate across all your answers (quizzes, reviews and challenges).")}</p>
-  <div class="tiles">${tiles}</div>${bm?`<p class="lead small">${L(`Record chrono en mode tout mélangé : ${bm}`,`Challenge record in mixed mode: ${bm}`)}</p>`:""}
-  <h3>${L("Tes codes les plus difficiles","Your hardest codes")} (${esc(scope)})</h3>`+(H.length
-    ?`<ul class="errs hard">${H.map(([i,t])=>`<li><span class="mini">${esc(i.c)}</span><span>${lab(i)}<small class="rate">${L(`raté ${t.w} fois sur ${t.s}`,`missed ${t.w} time${t.w>1?"s":""} out of ${t.s}`)}</small></span></li>`).join("")}</ul><div class="go"><button class="btn big warn" data-act="hard">${H.length>1?L(`Réviser ces ${H.length} codes`,`Review these ${H.length} codes`):L("Réviser ce code","Review this code")}</button></div>`
-    :`<p class="lead">${L("Aucun code raté pour l'instant. Fais quelques quiz et tes points faibles apparaîtront ici.","No missed codes yet. Do a few quizzes and your weak spots will show up here.")}</p>`);
+  <div class="tiles">${tiles}</div>${bm?`<p class="lead small">${L(`Record chrono en mode tout mélangé : ${bm}`,`Challenge record in mixed mode: ${bm}`)}</p>`:""}<p class="lead small">${H.length?L(`Tes ${H.length} codes les plus difficiles (${esc(scope)}) sont dans l'onglet Révision.`,`Your ${H.length} hardest codes (${esc(scope)}) are in the Study tab.`):""}</p>`;
+}
+function renderWeak(){
+  const H=hard(S.deck),scope=S.deck==="mix"?L("toutes listes","all lists"):MT(S.deck).name;
+  $("weak").innerHTML=`<h2>${L("Tes points faibles","Your weak spots")}</h2><p class="lead">${L(`Les codes que tu rates le plus souvent (${esc(scope)}).`,`The codes you miss most often (${esc(scope)}).`)}</p>`+(H.length
+    ?`<ul class="errs hard" style="margin-top:14px">${H.map(([i,t])=>`<li><span class="mini">${esc(i.c)}</span><span>${lab(i)}<small class="rate">${L(`raté ${t.w} fois sur ${t.s}`,`missed ${t.w} time${t.w>1?"s":""} out of ${t.s}`)}</small></span>${i.k==="alp"?spkBtn(i.c):""}</li>`).join("")}</ul><div class="go"><button class="btn big" data-act="hardcards">${L("Les revoir en cartes","Review them as flashcards")}</button><button class="btn big warn" data-act="hard">${L("Les travailler en quiz","Practise them in a quiz")}</button></div>`
+    :`<p class="lead" style="margin-top:10px">${L("Aucun code raté pour l'instant. Fais quelques quiz ou quelques cartes et tes points faibles apparaîtront ici.","No missed codes yet. Do a few quizzes or flashcards and your weak spots will show up here.")}</p>`);
 }
 /* installation */
 let BIP=null;
@@ -799,12 +855,54 @@ function renderInst(){
     :L("Dans le menu du navigateur, choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>. Le quiz s'ouvrira comme une appli, même sans connexion.","In the browser menu, choose <b>Add to Home screen</b> or <b>Install app</b>. The quiz will open like an app, even offline.");
   $("inst-b").hidden=!BIP;
 }
+/* voix (alphabet) */
+const SAY={Alfa:"Alpha",Juliett:"Juliet"};
+const canSpeak=()=>"speechSynthesis" in window&&typeof SpeechSynthesisUtterance==="function";
+let VO=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices()||[];VO=v.find(x=>/^en[-_]US/i.test(x.lang)&&x.localService)||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+if(canSpeak()){pickVoice();try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){}}
+function say(c){
+  const it=byCode(c,"alp");if(!it||!canSpeak())return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SAY[it.n]||it.n);if(!VO)pickVoice();u.lang=VO?VO.lang:"en-US";if(VO)u.voice=VO;u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+}
+const autoVoice=()=>!!(S.voice&&S.sound&&canSpeak());
+const autoSay=c=>{if(autoVoice())say(c)};
+const SPKV=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+const spkBtn=(c,big)=>canSpeak()?(big
+  ?`<button type="button" class="btn alt sm spk" data-act="say" data-v="${esc(c)}" aria-label="${L(`Écouter le mot de la lettre ${esc(c)}`,`Listen to the word for ${esc(c)}`)}">${SPKV}${L("Écouter","Listen")}</button>`
+  :`<button type="button" class="spk sq" data-act="say" data-v="${esc(c)}" aria-label="${L(`Écouter le mot de la lettre ${esc(c)}`,`Listen to the word for ${esc(c)}`)}">${SPKV}</button>`):"";
+/* apprendre par paquets */
+const PACK=6;let LS=null;
+function pack(k,skip){
+  const sk=new Set(skip||[]),P=pool(k),N=P.length;
+  let src=P.map((i,n)=>({i,b:(S.stats[i.k][i.c]||{}).b||0,r:k==="mix"?(n*7919)%N:n}));
+  const rest=src.filter(x=>!sk.has(idOf(x.i,k)));if(rest.length)src=rest;
+  return src.sort((a,b)=>a.b-b.b||a.r-b.r).slice(0,PACK).map(x=>x.i);
+}
+function startLesson(skip){
+  quitChrono();CD=null;
+  const items=pack(S.deck,skip);
+  LS={k:S.deck,ids:items.map(i=>idOf(i,S.deck)),seen:[...(skip||[]),...items.map(i=>idOf(i,S.deck))]};
+  lastQ="";render();scrollTo(0,0);
+}
+function renderLesson(){
+  const items=LS.ids.map(id=>LS.k==="mix"?IT[id]:byCode(id,LS.k)),n=items.length,alp=LS.k==="alp";
+  const allM=items.every(i=>((S.stats[i.k][i.c]||{}).b||0)>=2);
+  const rows=items.map(i=>{const nt=i.k==="apt"?note(i.c):"";return `<li><span class="mini">${esc(i.c)}</span><span class="nm">${lab(i)}${nt?`<span class="note">${L("Astuce","Tip")} : ${esc(nt)}</span>`:""}</span>${i.k==="alp"?spkBtn(i.c):""}</li>`}).join("");
+  $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu" aria-label="${L("Retour au menu","Back to menu")}">← Menu</button><span class="count">${L("Paquet","Pack")} · ${esc(MT(LS.k).name)}</span></div>
+  <div class="enter"><h2>${alp?L(`Mémorise ces ${n} mots`,`Memorise these ${n} words`):L(`Mémorise ces ${n} codes`,`Memorise these ${n} codes`)}</h2>
+  <p class="lead">${alp?L("Écoute chaque mot, répète-le à voix haute, puis cache-le avec ta main et redis-le à partir de la lettre.","Listen to each word, say it out loud, then cover it with your hand and say it again from the letter."):L("Lis chaque ligne à voix haute. Puis cache le nom avec ta main et redis-le à partir du code, et l'inverse.","Read each line out loud. Then cover the name with your hand and say it again from the code, and the other way round.")}${allM?" "+L("Tu maîtrises déjà toute la liste : voici les codes les moins solides.","You already master the whole list: here are your least solid codes."):""}</p>
+  <ul class="lesson">${rows}</ul>
+  <div class="go"><button class="btn big" data-act="lstest">${L(`Me tester sur ces ${n} cartes`,`Test me on these ${n} cards`)}</button><button class="btn big alt" data-act="lsnext">${L("Autre paquet","Another pack")}</button></div></div>
+  <p class="keys">${L("Entrée pour te tester · Échap pour le menu","Enter to test yourself · Esc for the menu")}</p>`;
+  const b=$("quiz").querySelector(".go .btn");if(b)b.focus({preventScroll:true});
+}
 /* cartes */
 let CD=null;
-function startCards(only){
-  quitChrono();
+function startCards(only,from){
+  quitChrono();LS=null;
   const R=build(only&&only.length?only:undefined);
-  CD={k:S.deck,cards:R.qs.map(q=>({k:q.k,c:q.c,dir:q.dir})),i:0,flipped:false,res:[],done:false,busy:false};
+  CD={k:S.deck,from:from||"",cards:R.qs.map(q=>({k:q.k,c:q.c,dir:q.dir})),i:0,flipped:false,res:[],done:false,busy:false};
   lastQ="";render();scrollTo(0,0);
 }
 function cardFace(it,dir,side){
@@ -815,8 +913,9 @@ function cardFace(it,dir,side){
   return `<small>${side==="front"?(it.k==="alp"?L("Quelle lettre ?","Which letter?"):L("Quel est le code ?","What is the code?")):(it.k==="alp"?L("Mot","Word"):M.P)}</small>${side==="back"?`<span class="mini fcode">${esc(it.c)}</span>`:""}<div class="city${it.n.length>24?" long":""}">${nmx(it)}</div>${pays(it)?`<div class="ctry">${flagsFor(pays(it))}${esc(pays(it))}</div>`:""}${noteH}`;
 }
 function cardCtl(){
+  const cd=CD.cards[CD.i];
   return CD.flipped
-    ?`<div class="go cardbtns"><button class="btn big warn" data-act="cardno"><span aria-hidden="true">✕</span> ${L("Je ne savais pas","I didn't know")}</button><button class="btn big good" data-act="cardyes"><span aria-hidden="true">✓</span> ${L("Je savais","I knew it")}</button></div>`
+    ?(cd&&cd.k==="alp"&&canSpeak()?`<div class="spkw">${spkBtn(cd.c,true)}</div>`:"")+`<div class="go cardbtns"><button class="btn big warn" data-act="cardno"><span aria-hidden="true">✕</span> ${L("Je ne savais pas","I didn't know")}</button><button class="btn big good" data-act="cardyes"><span aria-hidden="true">✓</span> ${L("Je savais","I knew it")}</button></div>`
     :`<div class="go cardbtns"><button class="btn big" data-act="turn">${L("Retourner la carte","Flip the card")}</button></div>`;
 }
 function flipCard(){
@@ -824,7 +923,7 @@ function flipCard(){
   CD.flipped=true;const c=$("fc");
   if(c){c.classList.add("flipped");c.querySelector(".front").setAttribute("aria-hidden","true");c.querySelector(".back").removeAttribute("aria-hidden")}
   $("fcc").innerHTML=cardCtl();
-  const it=byCode(CD.cards[CD.i].c,CD.cards[CD.i].k);$("fcl").textContent=`${L("Réponse :","Answer:")} ${it.c} = ${it.n}${pays(it)?", "+pays(it):""}`;
+  const it=byCode(CD.cards[CD.i].c,CD.cards[CD.i].k);if(it.k==="alp")autoSay(it.c);$("fcl").textContent=`${L("Réponse :","Answer:")} ${it.c} = ${it.n}${pays(it)?", "+pays(it):""}`;
 }
 function cardAnswer(ok){
   if(!CD||CD.done||!CD.flipped||CD.busy)return;
@@ -842,7 +941,7 @@ function renderCards(){
     const good=CD.res.filter(Boolean).length,bad=CD.cards.filter((c,i)=>!CD.res[i]);
     const ring=`<div class="ring" style="--p:${good/N*100};--c:${bad.length?"var(--teal)":"var(--ok)"}"><div>${good}/${N}</div></div>`;
     const errList=bad.length?`<h3>${L("Pas encore sues","Not known yet")}</h3><ul class="errs">`+bad.map(c=>{const it=byCode(c.c,c.k);return `<li><span class="mini">${esc(it.c)}</span><span>${lab(it)}</span></li>`}).join("")+`</ul>`:"";
-    $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu">← Menu</button><span class="count">${L("Cartes","Cards")} · ${esc(MT(CD.k).name)}</span></div><div class="res enter">${ring}<h2>${bad.length?L(`Tu savais ${good} carte${good>1?"s":""} sur ${N}`,`You knew ${good} card${good===1?"":"s"} out of ${N}`):L("Tu savais toutes les cartes !","You knew every card!")}</h2>${errList}<div class="go">${bad.length?`<button class="btn big" data-act="cardsagain">${bad.length>1?L(`Revoir ces ${bad.length} cartes`,`Review these ${bad.length} cards`):L("Revoir cette carte","Review this card")}</button><button class="btn big warn" data-act="cardsdrill">${L("Les travailler en quiz","Practise them in a quiz")}</button>`:""}<button class="btn big${bad.length?" alt":""}" data-act="cards">${L("Nouveau paquet","New deck")}</button></div></div><p class="keys">${L("Entrée pour le premier bouton · Échap pour le menu","Enter for the first button · Esc for the menu")}</p>`;
+    $("quiz").innerHTML=`<div class="top"><button class="btn alt sm" data-act="menu">← Menu</button><span class="count">${L("Cartes","Cards")} · ${esc(MT(CD.k).name)}</span></div><div class="res enter">${ring}<h2>${bad.length?L(`Tu savais ${good} carte${good>1?"s":""} sur ${N}`,`You knew ${good} card${good===1?"":"s"} out of ${N}`):L("Tu savais toutes les cartes !","You knew every card!")}</h2>${errList}<div class="go">${bad.length?`<button class="btn big" data-act="cardsagain">${bad.length>1?L(`Revoir ces ${bad.length} cartes`,`Review these ${bad.length} cards`):L("Revoir cette carte","Review this card")}</button><button class="btn big warn" data-act="cardsdrill">${L("Les travailler en quiz","Practise them in a quiz")}</button>`:""}${CD.from==="learn"?`<button class="btn big${bad.length?" alt":""}" data-act="learn">${L("Paquet suivant","Next pack")}</button>`:`<button class="btn big${bad.length?" alt":""}" data-act="cards">${L("Nouveau paquet","New deck")}</button>`}</div></div><p class="keys">${L("Entrée pour le premier bouton · Échap pour le menu","Enter for the first button · Esc for the menu")}</p>`;
     const b=$("quiz").querySelector(".res .btn");if(b)b.focus({preventScroll:true});
     return;
   }
@@ -853,7 +952,7 @@ function renderCards(){
   <div class="fcw enter"><div class="fc${CD.flipped?" flipped":""}" id="fc" role="button" tabindex="0" data-act="turn" aria-describedby="fch"><div class="fci"><div class="face front">${cardFace(it,cd.dir,"front")}</div><div class="face back" aria-hidden="true">${cardFace(it,cd.dir,"back")}</div></div></div></div>
   <p class="sr" id="fch">${L("Appuie sur la carte ou sur Espace pour la retourner.","Tap the card or press Space to flip it.")}</p><p class="sr" aria-live="polite" id="fcl"></p>
   <div id="fcc">${cardCtl()}</div>
-  <p class="keys">${L("Espace pour retourner · ← je ne savais pas · → je savais · Échap pour le menu","Space to flip · ← I didn't know · → I knew it · Esc for the menu")}</p>`;
+  <p class="keys">${L("Espace pour retourner · ← je ne savais pas · → je savais","Space to flip · ← I didn't know · → I knew it")}${cd.k==="alp"&&canSpeak()?L(" · L pour écouter"," · L to listen"):""} · ${L("Échap pour le menu","Esc for the menu")}</p>`;
   $("fc").focus({preventScroll:true});
 }
 
@@ -865,7 +964,7 @@ function chronoQ(){
   return makeQ(it);
 }
 function startChrono(){
-  clearInterval(CT);CD=null;
+  clearInterval(CT);CD=null;LS=null;
   CH={k:S.deck,end:Date.now()+CHRONO*1000,score:0,n:0,errs:[],recent:[],last:"",done:false};
   CH.q=chronoQ();render();scrollTo(0,0);
   CT=setInterval(tick,100);
@@ -888,7 +987,7 @@ function chronoAnswer(pick,raw){
   if(CH.end-Date.now()<=0)return finishChrono();
   const q=CH.q,ok=pick===q.c,t=st(q.c,q.k),it=byCode(q.c,q.k);
   t.s++;if(ok)t.b=Math.min(t.b+1,4);else{t.b=0;t.w++}
-  beep(ok?"ok":"bad");CH.n++;if(ok)CH.score++;else{CH.errs.push(q);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+  beep(ok?"ok":"bad");if(q.k==="alp")autoSay(q.c);CH.n++;if(ok)CH.score++;else{CH.errs.push(q);try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
   CH.last=ok?`<span class="cok">✓ ${txt(it)} = ${esc(it.c)}</span>`:`<span class="cbad">✕ ${raw!==undefined?L(`« ${esc(raw)} » : `,`“${esc(raw)}”: `):""}${txt(it)} = <b>${esc(it.c)}</b></span>`;
   CH.q=chronoQ();render();
 }
@@ -929,15 +1028,22 @@ document.addEventListener("click",e=>{
     case "dir":S.dir=v;render();break;
     case "len":S.lens||(S.lens={});S.lens[S.deck]=+v;render();break;
     case "hide":S.hide=v;shown.clear();render();break;
-    case "flip":if(S.hide!=="none"){shown.has(v)?shown.delete(v):shown.add(v);b.classList.toggle("open")}break;
+    case "flip":if(S.hide!=="none"){shown.has(v)?shown.delete(v):shown.add(v);b.classList.toggle("open");if(b.parentElement.classList.contains("itw"))b.parentElement.classList.toggle("open")}break;
     case "start":restart();break;
     case "resume":S.view="quiz";render();scrollTo(0,0);break;
-    case "menu":quitChrono();CD=null;S.view="home";render();break;
+    case "menu":quitChrono();CD=null;LS=null;S.view="home";render();break;
     case "cards":startCards();break;
     case "turn":flipCard();break;
     case "cardyes":cardAnswer(true);break;
     case "cardno":cardAnswer(false);break;
-    case "cardsagain":startCards(CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean));break;
+    case "cardsagain":startCards(CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean),CD.from);break;
+    case "tab":{S.tab=v==="rev"?"rev":"quiz";render();const t=$("tabs").querySelector('[aria-pressed="true"]');if(t)t.focus({preventScroll:true});break}
+    case "learn":startLesson();break;
+    case "lsnext":if(LS)startLesson(LS.seen.length>=pool(LS.k).length?[]:LS.seen);break;
+    case "lstest":if(LS){const ids=LS.ids;startCards(ids,"learn")}break;
+    case "hardcards":startCards(hard(S.deck).map(([i])=>idOf(i,S.deck)),"hard");break;
+    case "say":say(v);break;
+    case "voice":S.voice=v==="1";renderPrefs();save();if(S.voice&&canSpeak())say("A");break;
     case "cardsdrill":{const ids=CD.res.map((ok,i)=>ok?null:idOf(CD.cards[i],CD.k)).filter(Boolean);CD=null;drill(ids);break}
     case "chrono":startChrono();break;
     case "idk":if(CH){if(!CH.done)chronoAnswer(null)}else{const R=run();if(R&&!R.done&&!R.ans[R.i])answer(null,undefined,true)}break;
@@ -971,7 +1077,13 @@ function moveOpt(e){
 }
 document.addEventListener("keydown",e=>{
   if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(LS){
+    if(e.key==="Escape"){LS=null;S.view="home";render();return}
+    if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();startCards(LS.ids,"learn")}
+    return;
+  }
   if(CD){
+    if((e.key==="l"||e.key==="L")&&!CD.done&&CD.flipped&&CD.cards[CD.i].k==="alp"){say(CD.cards[CD.i].c);return}
     if(e.key==="Escape"){CD=null;S.view="home";render();return}
     if(CD.done){if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}return}
     if((e.key===" "||e.key==="Enter")&&e.target.tagName==="BUTTON")return;
@@ -994,6 +1106,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){S.view="home";render();return}
   const R=run();if(!R)return;
   if(e.target.id==="ti")return;
+  if((e.key==="l"||e.key==="L")&&!R.done&&R.ans[R.i]&&R.qs[R.i].k==="alp"){say(R.qs[R.i].c);return}
   if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){
     if(R.done){const b=$("quiz").querySelector(".res .btn");if(b)b.click()}else if(R.ans[R.i])next();
     return;
@@ -1020,7 +1133,7 @@ function start(d){
   S=saved||(d&&d.stats?Object.assign(fresh(),d):fresh());
   if(!["none","code","name"].includes(S.hide))S.hide="none";
   if(!META[S.deck])S.deck="apt";
-  S.best||(S.best={});S.sound??=true;if(!["fr","en"].includes(S.lang))S.lang=hadSave?"fr":(/^en/i.test(navigator.language||"")?"en":"fr");if(!["auto","light","dark"].includes(S.theme))S.theme="auto";if(!ACC[S.livery])S.livery="retro";delete S.accent;
+  S.best||(S.best={});S.sound??=true;S.voice??=true;if(!["quiz","rev"].includes(S.tab))S.tab="quiz";if(!["fr","en"].includes(S.lang))S.lang=hadSave?"fr":(/^en/i.test(navigator.language||"")?"en":"fr");if(!["auto","light","dark"].includes(S.theme))S.theme="auto";if(!ACC[S.livery])S.livery="retro";delete S.accent;
   applyLang();
   for(const k of ORDER){if(k!=="mix")S.stats[k]||(S.stats[k]={});S.streak[k]??=0;S.missed[k]||(S.missed[k]=[]);if(S.run[k]===undefined)S.run[k]=null;
     const R=S.run[k];if(R&&R.qs){if(k!=="mix")R.qs.forEach(q=>{q.k??=k});if(R.qs.some(q=>!IT[q.k+"|"+q.c]))S.run[k]=null}}
